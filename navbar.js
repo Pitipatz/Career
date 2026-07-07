@@ -185,46 +185,96 @@
     const isIntroActive = isACE || isAEON;
     const isTestActive = isSolar;
 
-    // 3. Create navbar HTML
+    // 3. Create navbar HTML container
     const navbar = document.createElement('div');
     navbar.id = 'shared-navbar';
 
-    // Check language context (default to TH if page is TH or if html lang is th)
-    const isTh = document.documentElement.lang === 'th' || document.body.classList.contains('th') || !isIndex;
-
-    const labels = {
-        back: isTh ? '← กลับหน้าแรก' : '← Back to Portal',
-        catIntro: isTh ? 'แนะนำตัว' : 'Introduction',
-        catTest: isTh ? 'การทดสอบ' : 'Testing',
-        ace: 'ACE Interview',
-        aeon: 'AEON Interview',
-        solar: 'Solar Farm Review'
+    // Labels for translation mapping
+    const translations = {
+        th: {
+            back: '← กลับหน้าแรก',
+            catIntro: 'แนะนำตัว',
+            catTest: 'การทดสอบ',
+            ace: 'ACE Interview',
+            aeon: 'AEON Interview',
+            solar: 'Solar Farm Review',
+            brand: '🌐 ปิติพัฒน์ พอร์ตโฟลิโอ',
+            portal: 'พอร์ตโฟลิโอพอร์ทัล'
+        },
+        en: {
+            back: '← Back to Portal',
+            catIntro: 'Introduction',
+            catTest: 'Testing',
+            ace: 'ACE Interview',
+            aeon: 'AEON Interview',
+            solar: 'Solar Farm Review',
+            brand: '🌐 Pitipat Portfolio',
+            portal: 'Portfolio Portal'
+        }
     };
 
+    // Dynamically update the labels inside navbar
+    function updateNavbarLanguage(lang) {
+        const trans = translations[lang];
+        
+        // Brand/Back button
+        const navLeft = navbar.querySelector('.nav-left');
+        if (navLeft) {
+            navLeft.innerHTML = isIndex 
+                ? `<span style="font-weight:600;font-size:0.95rem;">${trans.brand}</span>`
+                : `<a href="index.html">${trans.back}</a>`;
+        }
+
+        // Dropdown Buttons Text
+        const btnIntroText = navbar.querySelector('#nav-btn-intro');
+        if (btnIntroText) {
+            btnIntroText.innerHTML = `${trans.catIntro} <span class="arrow">▼</span>`;
+        }
+
+        const btnTestText = navbar.querySelector('#nav-btn-test');
+        if (btnTestText) {
+            btnTestText.innerHTML = `${trans.catTest} <span class="arrow">▼</span>`;
+        }
+
+        // Dropdown Links Text
+        const linkAce = navbar.querySelector('#nav-link-ace');
+        if (linkAce) linkAce.textContent = trans.ace;
+        
+        const linkAeon = navbar.querySelector('#nav-link-aeon');
+        if (linkAeon) linkAeon.textContent = trans.aeon;
+
+        const linkSolar = navbar.querySelector('#nav-link-solar');
+        if (linkSolar) linkSolar.textContent = trans.solar;
+
+        // Right side info
+        const navRight = navbar.querySelector('.nav-right span');
+        if (navRight) {
+            navRight.textContent = trans.portal;
+        }
+    }
+
     navbar.innerHTML = `
-        <div class="nav-left">
-            ${isIndex ? '<span style="font-weight:600;font-size:0.95rem;">🌐 Pitipat Portfolio</span>' : `<a href="index.html">${labels.back}</a>`}
-        </div>
+        <div class="nav-left"></div>
         <div class="nav-center">
             <!-- Category 1 Dropdown: Introduction -->
             <div class="nav-dropdown ${isIntroActive ? 'active' : ''}">
-                <button class="nav-dropbtn">${labels.catIntro} <span class="arrow">▼</span></button>
+                <button id="nav-btn-intro" class="nav-dropbtn"></button>
                 <div class="nav-dropdown-content">
-                    <a href="ACE_Interview_Presentation.html" class="${isACE ? 'active' : ''}">${labels.ace}</a>
-                    <a href="slide_content.html" class="${isAEON ? 'active' : ''}">${labels.aeon}</a>
+                    <a href="ACE_Interview_Presentation.html" id="nav-link-ace" class="${isACE ? 'active' : ''}"></a>
+                    <a href="slide_content.html" id="nav-link-aeon" class="${isAEON ? 'active' : ''}"></a>
                 </div>
             </div>
 
             <!-- Category 2 Dropdown: Testing -->
             <div class="nav-dropdown ${isTestActive ? 'active' : ''}">
-                <button class="nav-dropbtn">${labels.catTest} <span class="arrow">▼</span></button>
+                <button id="nav-btn-test" class="nav-dropbtn"></button>
                 <div class="nav-dropdown-content">
-                    <a href="Solar_Farm_Model_Review_Presentation.html" class="${isSolar ? 'active' : ''}">${labels.solar}</a>
+                    <a href="Solar_Farm_Model_Review_Presentation.html" id="nav-link-solar" class="${isSolar ? 'active' : ''}"></a>
                 </div>
             </div>
         </div>
         <div class="nav-right">
-            <span>Portfolio Portal</span>
+            <span></span>
         </div>
     `;
 
@@ -255,4 +305,27 @@
             document.body.prepend(navbar);
         });
     }
+
+    // 5. Setup Language Observer/Poller
+    let lastLang = null;
+    function checkLanguage() {
+        let currentLang = 'th'; // Default to TH
+        
+        if (isIndex) {
+            currentLang = document.documentElement.lang === 'en' ? 'en' : 'th';
+        } else if (isSolar) {
+            currentLang = document.body.classList.contains('en') ? 'en' : 'th';
+        } else if (isACE) {
+            currentLang = document.body.classList.contains('th-mode') ? 'th' : 'en';
+        }
+        
+        if (currentLang !== lastLang) {
+            lastLang = currentLang;
+            updateNavbarLanguage(currentLang);
+        }
+    }
+
+    // Poll to detect language changes seamlessly across page instances
+    setInterval(checkLanguage, 250);
+    checkLanguage();
 })();
