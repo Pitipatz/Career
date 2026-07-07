@@ -1,5 +1,5 @@
 (function() {
-    // 1. Create and inject styles for the navbar with dropdowns
+    // 1. Create and inject styles for the navbar with dropdowns and auto-hiding bottom navigation
     const styles = `
         :root {
             --nav-bg: rgba(15, 23, 42, 0.7);
@@ -163,6 +163,19 @@
             height: calc(100vh - 40px) !important;
         }
 
+        /* Auto-hide transition for bottom slide nav */
+        #nav {
+            transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+
+        #nav.nav-idle {
+            opacity: 0.05 !important; /* Virtually transparent to prevent overlapping content */
+        }
+
+        #nav:hover {
+            opacity: 1 !important;
+        }
+
         @media (max-width: 768px) {
             .nav-center {
                 display: none;
@@ -285,7 +298,7 @@
             }
             #slides {
                 height: calc(100vh - 40px) !important;
-                margin-top: 0px !important; /* Fixed double margin issue */
+                margin-top: 0px !important;
             }
             .vp {
                 height: calc(100vh - 40px) !important;
@@ -327,4 +340,46 @@
     // Poll to detect language changes seamlessly across page instances
     setInterval(checkLanguage, 250);
     checkLanguage();
+
+    // 6. Setup Inactivity Autohide for Slide Controller (#nav)
+    if (!isIndex) {
+        // Wait for element to load in DOM
+        const setupBottomNavObserver = () => {
+            const bottomNav = document.getElementById('nav');
+            if (bottomNav) {
+                let idleTimer;
+                
+                const resetIdleTimer = () => {
+                    bottomNav.classList.remove('nav-idle');
+                    clearTimeout(idleTimer);
+                    idleTimer = setTimeout(() => {
+                        // Only auto-hide if mouse is not hovering the navigation bar
+                        if (!bottomNav.matches(':hover')) {
+                            bottomNav.classList.add('nav-idle');
+                        }
+                    }, 2000); // Hide after 2 seconds of inactivity
+                };
+
+                // Track active user events
+                window.addEventListener('mousemove', resetIdleTimer);
+                window.addEventListener('keydown', resetIdleTimer);
+                window.addEventListener('touchstart', resetIdleTimer);
+                
+                // Keep visible on mouse enter, resume timer on leave
+                bottomNav.addEventListener('mouseenter', () => {
+                    bottomNav.classList.remove('nav-idle');
+                    clearTimeout(idleTimer);
+                });
+                bottomNav.addEventListener('mouseleave', resetIdleTimer);
+
+                resetIdleTimer();
+            }
+        };
+
+        if (document.readyState === 'complete') {
+            setupBottomNavObserver();
+        } else {
+            window.addEventListener('load', setupBottomNavObserver);
+        }
+    }
 })();
