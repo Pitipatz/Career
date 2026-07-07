@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pitipat C. - Interview Presentation - Absolute Clean Energy (ACE)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-dark: #050B18; --bg-card: #0D1526; --accent1: #2563EB; --accent2: #7C3AED;
+      --accent3: #0EA5E9; --gold: #F59E0B; --green: #10B981;
+      --text-primary: #F0F6FF; --text-secondary: #8BA5CC; --text-muted: #4A6080;
+      --border: rgba(37,99,235,0.18); --glow: rgba(37,99,235,0.35);
+      /* ACE brand for slides 6-7 */
+      --ace-green: #269558;
+      --ace-blue: #2C4B97;
+    }
+    html { font-size: 16px; }
+    body { background: var(--bg-dark); color: var(--text-primary); font-family: 'Inter', sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
+    #slides { width: 100vw; height: 100vh; position: relative; }
+    .slide {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      padding: 38px 58px 76px 58px;
+      display: flex; flex-direction: column; justify-content: center;
+      opacity: 0; pointer-events: none; transform: translateX(60px);
+      transition: opacity 0.5s cubic-bezier(.4,0,.2,1), transform 0.5s cubic-bezier(.4,0,.2,1);
+    }
+    .slide.active { opacity: 1; pointer-events: all; transform: translateX(0); }
+    .slide.exit { opacity: 0; transform: translateX(-60px); }
+    .slide::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 80% 20%, rgba(37,99,235,0.12) 0%, transparent 60%),
+                  radial-gradient(ellipse 50% 40% at 10% 80%, rgba(124,58,237,0.09) 0%, transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+    .slide > * { position: relative; z-index: 1; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .tag { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .tb { background: rgba(37,99,235,.18); color: #60A5FA; border: 1px solid rgba(37,99,235,.3); }
+    .tv { background: rgba(124,58,237,.18); color: #A78BFA; border: 1px solid rgba(124,58,237,.3); }
+    .tg { background: rgba(245,158,11,.15); color: #FCD34D; border: 1px solid rgba(245,158,11,.3); }
+    .tn { background: rgba(16,185,129,.15); color: #34D399; border: 1px solid rgba(16,185,129,.3); }
+    .ts { background: rgba(14,165,233,.15); color: #38BDF8; border: 1px solid rgba(14,165,233,.3); }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; position: relative; overflow: hidden; }
+    .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent1), var(--accent2)); }
+    .hero-name {
+      font-family: 'Space Grotesk', sans-serif; font-size: 3.2rem; font-weight: 700;
+      line-height: 1.1; letter-spacing: -.02em;
+      background: linear-gradient(135deg, #F0F6FF 0%, #60A5FA 50%, #A78BFA 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .stitle { font-family: 'Space Grotesk', sans-serif; font-size: 1.9rem; font-weight: 700; letter-spacing: -.01em; margin-bottom: 4px; }
+    .stitle span { background: linear-gradient(135deg, #60A5FA, #A78BFA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .sdesc { color: var(--text-secondary); font-size: .88rem; margin-bottom: 18px; }
+    .slabel { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent3); margin-bottom: 5px; }
+    .sbox { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 15px 18px; position: relative; overflow: hidden; }
+    .sbox::before { content: ''; position: absolute; top:0; left:0; right:0; height:2px; background: linear-gradient(90deg, var(--accent1), var(--accent2)); }
+    .snum { font-size: 1.7rem; font-weight: 700; font-family: 'Space Grotesk', sans-serif; background: linear-gradient(135deg, #60A5FA, #A78BFA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .slbl { font-size: .72rem; color: var(--text-secondary); margin-top: 2px; }
+    .hrow { display: flex; align-items: flex-start; gap: 11px; padding: 9px 13px; background: rgba(37,99,235,.08); border: 1px solid rgba(37,99,235,.18); border-radius: 10px; margin-bottom: 9px; }
+    .hicon { font-size: 1.2rem; flex-shrink: 0; }
+    .htext { font-size: .81rem; color: #D1DEFF; line-height: 1.5; }
+    .htext strong { color: #fff; }
+    .ecard { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; position: relative; overflow: hidden; }
+    .ecard::before { content: ''; position: absolute; top:0; left:0; right:0; height:2px; }
+    .ecard.bl::before { background: linear-gradient(90deg, #2563EB, #0EA5E9); }
+    .ecard.vi::before { background: linear-gradient(90deg, #7C3AED, #2563EB); }
+    .ecard.go::before { background: linear-gradient(90deg, #F59E0B, #7C3AED); }
+    .ecard.gr::before { background: linear-gradient(90deg, #10B981, #0EA5E9); }
+    .ehdr { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 7px; }
+    .erole { font-weight: 600; color: #D1DEFF; font-size: .9rem; }
+    .eco { color: #60A5FA; font-size: .8rem; font-weight: 500; margin-top: 2px; }
+    .eperiod { font-size: .72rem; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+    .ebullets { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+    .ebullets li { color: var(--text-secondary); font-size: .77rem; padding-left: 12px; position: relative; line-height: 1.45; }
+    .ebullets li::before { content: '▸'; position: absolute; left: 0; color: var(--accent3); font-size: .7rem; }
+    .pcard { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; position: relative; overflow: hidden; height: 100%; }
+    .pnum { font-family: 'Space Grotesk', sans-serif; font-size: 2.2rem; font-weight: 800; position: absolute; top: 7px; right: 11px; color: rgba(37,99,235,.1); line-height: 1; }
+    .picon { font-size: 1.4rem; margin-bottom: 5px; }
+    .ptitle { font-weight: 700; font-size: .88rem; color: #D1DEFF; margin-bottom: 2px; }
+    .pco { font-size: .73rem; color: #60A5FA; margin-bottom: 7px; }
+    .presult { background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.2); border-radius: 7px; padding: 6px 9px; font-size: .75rem; color: #6EE7B7; margin-top: 7px; }
+    .ptags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .skrow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .skname { font-size: .8rem; color: #D1DEFF; min-width: 165px; }
+    .skbar { flex: 1; height: 5px; background: rgba(255,255,255,.06); border-radius: 3px; overflow: hidden; margin: 0 9px; }
+    .skfill { height: 100%; border-radius: 3px; }
+    .skpct { font-size: .73rem; color: var(--text-secondary); min-width: 28px; text-align: right; }
+    .skgtitle { font-size: .7rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 7px; text-transform: uppercase; letter-spacing: .06em; }
+    .chip { padding: 4px 11px; border-radius: 20px; font-size: .75rem; font-weight: 500; background: rgba(37,99,235,.12); border: 1px solid rgba(37,99,235,.25); color: #93C5FD; }
+    .chip.vi { background: rgba(124,58,237,.12); border-color: rgba(124,58,237,.25); color: #C4B5FD; }
+    .chip.sk { background: rgba(14,165,233,.12); border-color: rgba(14,165,233,.25); color: #7DD3FC; }
+    .chip.go { background: rgba(245,158,11,.1); border-color: rgba(245,158,11,.25); color: #FCD34D; }
+    .chip.gr { background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.25); color: #6EE7B7; }
+    .vcard { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; height: 100%; }
+    .vicon { font-size: 1.7rem; margin-bottom: 7px; }
+    .vtitle { font-weight: 700; color: #D1DEFF; margin-bottom: 4px; font-size: .9rem; }
+    .vdesc { font-size: .8rem; color: var(--text-secondary); line-height: 1.6; }
+    .abar { border-radius: 14px; padding: 13px 20px; text-align: center; margin-bottom: 15px; }
+    .abar p { font-size: .84rem; line-height: 1.6; }
+    .abar strong { color: #FCD34D; }
+    @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(16,185,129,.4)} 50%{opacity:.8;box-shadow:0 0 0 6px rgba(16,185,129,0)} }
+    .dlive { width: 7px; height: 7px; border-radius: 50%; background: #10B981; animation: pulse 2s infinite; display:inline-block; }
+    .sfooter { position: absolute; bottom: 16px; right: 58px; font-size: .7rem; color: var(--text-muted); letter-spacing: .04em; }
+    #nav { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; background: rgba(13,21,38,0.92); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 40px; padding: 8px 20px; z-index: 100; box-shadow: 0 8px 32px rgba(0,0,0,.5); }
+    #nav button { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: .95rem; padding: 4px 7px; border-radius: 8px; transition: all .2s; }
+    #nav button:hover { color: #fff; background: rgba(37,99,235,.2); }
+    #nav button:disabled { opacity: .3; cursor: not-allowed; }
+    #slide-counter { font-size: .8rem; color: var(--text-muted); min-width: 48px; text-align: center; }
+    .dnav { display: flex; gap: 5px; align-items: center; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); cursor: pointer; transition: all .25s; }
+    .dot.active { background: var(--accent1); box-shadow: 0 0 8px var(--glow); width: 18px; border-radius: 4px; }
+    .hbadge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px; border: 1px solid rgba(37,99,235,.35); border-radius: 20px; background: rgba(37,99,235,.1); font-size: .74rem; color: #93C5FD; font-weight: 500; margin-bottom: 14px; }
+
+    /* ── LANG TOGGLE (slides 6-7 only) ── */
+    #langToggle {
+      position: fixed; top: 18px; right: 24px; z-index: 200;
+      display: none; /* shown only when on slide 6 or 7 */
+      background: rgba(13,21,38,.88); backdrop-filter: blur(12px);
+      border: 1px solid rgba(37,99,235,.28); border-radius: 30px;
+      padding: 4px; gap: 2px; align-items: center;
+    }
+    #langToggle.visible { display: flex; }
+    .lang-opt {
+      padding: 5px 14px; border-radius: 24px; font-size: .72rem; font-weight: 700;
+      cursor: pointer; color: var(--text-muted); transition: all .25s; letter-spacing:.04em;
+    }
+    .lang-opt.active { background: var(--ace-green); color: #fff; box-shadow: 0 2px 8px rgba(38,149,88,.35); }
+
+    /* ── LANG CONTENT BLOCKS ── */
+    .en-only { display: block; }
+    .th-only { display: none; }
+    body.th-mode .en-only { display: none; }
+    body.th-mode .th-only { display: block; }
+
+    /* ── SLIDE 6-7 OVERRIDES (ACE brand) ── */
+    .slide.ace::before {
+      background:
+        radial-gradient(ellipse 65% 55% at 80% 15%, rgba(44,75,151,.14) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 45% at 8% 88%,  rgba(38,149,88,.1)  0%, transparent 65%);
+    }
+    .ace .stitle span {
+      background: linear-gradient(135deg, #5de0a0, #93aff8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .ace .slabel { color: #5de0a0; }
+    .ace .hrow { background: rgba(38,149,88,.08); border-color: rgba(38,149,88,.2); }
+    .ace .vcard { border-color: rgba(44,75,151,.22); }
+    .ace .vcard:hover { border-color: rgba(38,149,88,.4); }
+    .ace .card::before { background: linear-gradient(90deg, #269558, #2C4B97); }
+    .ace-abar {
+      background: linear-gradient(135deg, rgba(38,149,88,.12), rgba(44,75,151,.12));
+      border: 1px solid rgba(38,149,88,.25); border-radius: 14px;
+      padding: 13px 20px; text-align: center; margin-bottom: 14px;
+    }
+    .ace-abar p { font-size: .84rem; color: #a8d5bc; line-height: 1.6; }
+    .ace-abar strong { color: #FCD34D; }
+    .ace-hrow { display: flex; align-items: flex-start; gap: 11px; padding: 9px 13px; background: rgba(38,149,88,.08); border: 1px solid rgba(38,149,88,.2); border-radius: 10px; margin-bottom: 9px; }
+    .ace-box { display: flex; align-items: flex-start; gap: 11px; padding: 12px; background: rgba(38,149,88,.07); border: 1px solid rgba(38,149,88,.18); border-radius: 12px; }
+    .ace-box.blue { background: rgba(44,75,151,.07); border-color: rgba(44,75,151,.22); }
+    .contact-bar { display:inline-flex; align-items:center; gap:18px; padding:13px 26px; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; }
+    .contact-item { text-align:center; }
+    .contact-lbl { font-size:.7rem; color:var(--text-muted); margin-bottom:2px; }
+    .contact-val { font-size:.84rem; color:#5de0a0; }
+    .divider { width:1px; height:26px; background:var(--border); }
+    @keyframes aceRing { 0%{box-shadow:0 0 12px rgba(38,149,88,.2)} 100%{box-shadow:0 0 30px rgba(38,149,88,.5)} }
+  </style>
+</head>
+<body>
+<div id="slides">
+
+<!-- ══════ SLIDE 1: HERO (unchanged) ══════ -->
+<div class="slide active" id="slide-1">
+  <div style="display:grid;grid-template-columns:1fr 280px;gap:40px;align-items:center;">
+    <div>
+      <div class="hbadge"><span class="dlive"></span>Interview Presentation &bull; Absolute Clean Energy (ACE) 2026</div>
+      <div class="hero-name">Pitipat<br>Chaisirithawornkun</div>
+      <div style="font-size:1.1rem;color:var(--text-secondary);margin-top:5px;">Business Development &amp; Strategy Professional</div>
+      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:7px;">
+        <span class="tag tb">Business Development</span>
+        <span class="tag tv">FP&amp;A</span>
+        <span class="tag ts">Strategy &amp; Planning</span>
+        <span class="tag tg">Business Analysis</span>
+      </div>
+      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:12px;">
+        <span style="font-size:.78rem;color:var(--text-secondary);">&#128205; Bang Yai, Nonthaburi</span>
+        <span style="font-size:.78rem;color:var(--text-secondary);">&#128222; (+66) 92-264-5205</span>
+        <span style="font-size:.78rem;color:var(--text-secondary);">&#9993; p.chaisirithawornkun@gmail.com</span>
+      </div>
+      <div style="margin-top:16px;font-size:.86rem;color:var(--text-secondary);line-height:1.7;max-width:520px;">
+        Business development &amp; strategy professional with over <strong style="color:#D1DEFF">12+ years</strong> driving growth initiatives,
+        regulatory execution, and data-driven operations across <strong style="color:#D1DEFF">financial services</strong> and consumer businesses.
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="sbox"><div class="snum">12+</div><div class="slbl">Years of Experience</div></div>
+      <div class="sbox"><div class="snum">100%</div><div class="slbl">BOT License On-time Delivery</div></div>
+      <div class="sbox"><div class="snum">5</div><div class="slbl">Industries Served</div></div>
+      <div class="sbox"><div class="snum">4</div><div class="slbl">Core Competency Areas</div></div>
+    </div>
+  </div>
+  <div class="sfooter">1 / 7</div>
+</div>
+
+<!-- ══════ SLIDE 2: PROFESSIONAL SUMMARY (unchanged) ══════ -->
+<div class="slide" id="slide-2">
+  <div class="slabel">Overview</div>
+  <div class="stitle">Professional <span>Summary</span></div>
+  <div class="sdesc">What I bring to the table &mdash; 4 core competency areas</div>
+  <div class="grid2" style="margin-bottom:14px;">
+    <div class="hrow"><span class="hicon">&#127970;</span><span class="htext"><strong>Financial Services Focus</strong><br>Regulatory (BOT), credit workflow, lending operations, portfolio analytics &amp; credit risk reporting</span></div>
+    <div class="hrow"><span class="hicon">&#128202;</span><span class="htext"><strong>Data-Driven Decision Making</strong><br>Power BI, Python, SQL &mdash; translating complex data into executive insight</span></div>
+    <div class="hrow"><span class="hicon">&#128640;</span><span class="htext"><strong>Business Growth &amp; Licensing</strong><br>Secured BOT Personal Loan License end-to-end with 100% regulatory compliance</span></div>
+    <div class="hrow"><span class="hicon">&#9881;</span><span class="htext"><strong>Process Transformation</strong><br>Credit approval workflow design, KPI cascade framework, Oracle ERP integration</span></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><div class="slabel">Financial &amp; Business Analysis</div><div style="font-size:.78rem;color:var(--text-secondary);line-height:1.7;">Budgeting &bull; Forecasting &bull; Variance Analysis &bull; Business Case Development &bull; Pricing &amp; Profitability &bull; Performance Management</div></div>
+    <div class="card"><div class="slabel">Regulatory &amp; Governance</div><div style="font-size:.78rem;color:var(--text-secondary);line-height:1.7;">BOT Licensing &bull; PDPA / DPO &bull; Compliance Alignment &bull; Risk Assessment &bull; Responsible Lending &bull; Audit Readiness</div></div>
+    <div class="card"><div class="slabel">Analytics &amp; Project Management</div><div style="font-size:.78rem;color:var(--text-secondary);line-height:1.7;">Portfolio Analytics &bull; Power BI &bull; Credit Risk Reporting &bull; Credit Workflow Design &bull; Cross-functional Execution</div></div>
+  </div>
+  <div class="sfooter">2 / 7</div>
+</div>
+
+<!-- ══════ SLIDE 3: CAREER TIMELINE (unchanged) ══════ -->
+<div class="slide" id="slide-3">
+  <div class="slabel">Experience</div>
+  <div class="stitle">Career <span>Timeline</span></div>
+  <div class="sdesc">12+ years across financial services, consumer goods, seafood &amp; insurance industries</div>
+  <div class="grid2">
+    <div class="ecard bl">
+      <div class="ehdr"><div><div class="erole">Business Development Manager</div><div class="eco">&#127970; Paisan Capital Co., Ltd.</div></div><div class="eperiod">2024 &ndash; Present</div></div>
+      <ul class="ebullets">
+        <li>Secured <strong style="color:#fff">BOT Personal Loan License</strong> &mdash; 100% on-time regulatory compliance</li>
+        <li>Designed centralized credit approval workflow + NCB integration</li>
+        <li>Built automated portfolio dashboards (NPL, roll rate, vintage analysis)</li>
+        <li>AI-assisted truck pricing model using Python + regression + XGBoost</li>
+        <li>Served as DPO representative (PDPA compliance &amp; audit readiness)</li>
+        <li>Applied SWOT / BSC frameworks for management decision-making</li>
+      </ul>
+    </div>
+    <div class="ecard vi">
+      <div class="ehdr"><div><div class="erole">Senior FP&amp;A / Costing Supervisor</div><div class="eco">&#128717; Srinanaporn Marketing Co., Ltd.</div></div><div class="eperiod">2019 &ndash; 2024</div></div>
+      <ul class="ebullets">
+        <li>Group-wide budgeting, forecasting &amp; variance analysis (5 years)</li>
+        <li>Built KPI structures &amp; reporting logic for leadership decisions</li>
+        <li>Financial models for pricing strategy &amp; inventory valuation</li>
+        <li>End-to-end finance ops for subsidiary SIRIPRO (accounting, tax, payments)</li>
+        <li>Cost-saving opportunities &amp; gross margin optimization levers</li>
+      </ul>
+    </div>
+    <div class="ecard go">
+      <div class="ehdr"><div><div class="erole">Strategy &amp; OD Division Manager</div><div class="eco">&#128032; Seafresh Industry HQ</div></div><div class="eperiod">2017 &ndash; 2019</div></div>
+      <ul class="ebullets">
+        <li>Led strategic planning &amp; annual execution plans for corporate direction</li>
+        <li>Group budget consolidation &amp; Board-level financial reporting</li>
+        <li>Led org-wide KPI Cascade implementation across all departments</li>
+        <li>Led Oracle ERP KPI Dashboard integration (MSI coordination + UAT)</li>
+        <li>Delivered "Project Farm" from concept to successful completion</li>
+      </ul>
+    </div>
+    <div class="ecard gr">
+      <div class="ehdr"><div><div class="erole">Garage Management: Senior Executive</div><div class="eco">&#128663; KSK Insurance (Thailand) PCL</div></div><div class="eperiod">2014 &ndash; 2017</div></div>
+      <ul class="ebullets">
+        <li>Strategic partnerships with panel garages + quality due diligence</li>
+        <li>Automated data visualization tools for volume analysis</li>
+      </ul>
+      <div style="margin-top:9px;border-top:1px solid var(--border);padding-top:9px;">
+        <div class="slabel" style="margin-bottom:4px;">Education</div>
+        <div style="font-size:.77rem;color:var(--text-secondary);line-height:1.6;">&#128218; MBA &ndash; Logistics, Ramkhamhaeng University (2016)<br>&#127891; B.Sc. Mathematics, Chulalongkorn University (2011)</div>
+      </div>
+    </div>
+  </div>
+  <div class="sfooter">3 / 7</div>
+</div>
+
+<!-- ══════ SLIDE 4: KEY PROJECTS (unchanged) ══════ -->
+<div class="slide" id="slide-4">
+  <div class="slabel">Highlights</div>
+  <div class="stitle">Key <span>Projects &amp; Achievements</span></div>
+  <div class="sdesc">Selected work demonstrating measurable business impact</div>
+  <div class="grid3">
+    <div class="pcard"><div class="pnum">01</div><div class="picon">&#128221;</div><div class="ptitle">BOT Personal Loan License</div><div class="pco">Paisan Capital &bull; 2024&ndash;2025</div><div style="font-size:.77rem;color:var(--text-secondary);line-height:1.6;">End-to-end regulatory project: documentation, cross-functional coordination, compliance alignment with Bank of Thailand.</div><div class="presult">&#9989; 100% on-time submission &amp; approval</div><div class="ptags"><span class="tag tb">Regulatory</span><span class="tag tg">BOT</span></div></div>
+    <div class="pcard"><div class="pnum">02</div><div class="picon">&#128202;</div><div class="ptitle">Portfolio Analytics Dashboard Suite</div><div class="pco">Paisan Capital &bull; 2024&ndash;2025</div><div style="font-size:.77rem;color:var(--text-secondary);line-height:1.6;">Automated Power BI dashboards: NPL tracking, roll rate, vintage analysis, Collection Efficiency Reports for cash flow visibility.</div><div class="presult">&#128200; Data-driven credit risk management</div><div class="ptags"><span class="tag ts">Power BI</span><span class="tag tg">Credit Risk</span></div></div>
+    <div class="pcard"><div class="pnum">03</div><div class="picon">&#129302;</div><div class="ptitle">AI-Assisted Truck Pricing Model</div><div class="pco">Paisan Capital &bull; 2024&ndash;2025</div><div style="font-size:.77rem;color:var(--text-secondary);line-height:1.6;">Python regression + web scraping for used truck market pricing. Replaced single-expert subjective pricing with data-driven methodology.</div><div class="presult">&#129302; Pilot pricing database established</div><div class="ptags"><span class="tag tn">Python</span><span class="tag tb">ML/AI</span></div></div>
+    <div class="pcard"><div class="pnum">04</div><div class="picon">&#127919;</div><div class="ptitle">KPI Cascade Framework</div><div class="pco">Seafresh IHQ &bull; 2017&ndash;2019</div><div style="font-size:.77rem;color:var(--text-secondary);line-height:1.6;">Translated corporate strategies into measurable departmental KPIs. Led cross-functional team for org-wide implementation &amp; accountability.</div><div class="presult">&#127942; Org-wide strategy alignment achieved</div><div class="ptags"><span class="tag tv">Strategy</span><span class="tag tg">OD</span></div></div>
+    <div class="pcard"><div class="pnum">05</div><div class="picon">&#128187;</div><div class="ptitle">Oracle KPI Dashboard Integration</div><div class="pco">Seafresh IHQ &bull; 2017&ndash;2019</div><div style="font-size:.77rem;color:var(--text-secondary);line-height:1.6;">Oracle ERP-integrated executive dashboard replacing manual Excel. Requirement gathering, report design, UAT, org-wide rollout.</div><div class="presult">&#128200; Faster decisions &amp; KPI standardization</div><div class="ptags"><span class="tag tv">Oracle ERP</span><span class="tag ts">BI</span></div></div>
+    <div class="pcard"><div class="pnum">06</div><div class="picon">&#128184;</div><div class="ptitle">Group FP&amp;A &amp; Budgeting System</div><div class="pco">Srinanaporn &bull; 2019&ndash;2024</div><div style="font-size:.77rem;color:var(--text-secondary);line-height:1.6;">5-year group-wide budgeting, forecasting &amp; variance analysis. Financial models for pricing strategy, inventory valuation &amp; channel profitability.</div><div class="presult">&#128161; Cost-saving &amp; margin optimization</div><div class="ptags"><span class="tag tb">FP&amp;A</span><span class="tag tn">Excel/VBA</span></div></div>
+  </div>
+  <div class="sfooter">4 / 7</div>
+</div>
+
+<!-- ══════ SLIDE 5: SKILLS & TOOLS (unchanged) ══════ -->
+<div class="slide" id="slide-5">
+  <div class="slabel">Capabilities</div>
+  <div class="stitle">Skills <span>&amp; Tools</span></div>
+  <div class="sdesc">Technical &amp; functional expertise across finance, analytics &amp; technology</div>
+  <div class="grid2" style="align-items:start;">
+    <div>
+      <div class="skgtitle">Business &amp; Financial Analysis</div>
+      <div class="skrow"><span class="skname">Budget / Variance Analysis</span><div class="skbar"><div class="skfill" style="width:93%;background:linear-gradient(90deg,#2563EB,#0EA5E9);"></div></div><span class="skpct">93%</span></div>
+      <div class="skrow"><span class="skname">Financial Modeling / FP&amp;A</span><div class="skbar"><div class="skfill" style="width:90%;background:linear-gradient(90deg,#2563EB,#0EA5E9);"></div></div><span class="skpct">90%</span></div>
+      <div class="skrow"><span class="skname">Business Case Development</span><div class="skbar"><div class="skfill" style="width:88%;background:linear-gradient(90deg,#2563EB,#0EA5E9);"></div></div><span class="skpct">88%</span></div>
+      <div class="skrow"><span class="skname">KPI Design &amp; Cascade</span><div class="skbar"><div class="skfill" style="width:87%;background:linear-gradient(90deg,#2563EB,#0EA5E9);"></div></div><span class="skpct">87%</span></div>
+      <div style="margin-top:12px;" class="skgtitle">Analytics &amp; BI Tools</div>
+      <div class="skrow"><span class="skname">Excel (Power Query / VBA)</span><div class="skbar"><div class="skfill" style="width:93%;background:linear-gradient(90deg,#7C3AED,#2563EB);"></div></div><span class="skpct">93%</span></div>
+      <div class="skrow"><span class="skname">Power BI</span><div class="skbar"><div class="skfill" style="width:85%;background:linear-gradient(90deg,#7C3AED,#2563EB);"></div></div><span class="skpct">85%</span></div>
+      <div class="skrow"><span class="skname">SQL</span><div class="skbar"><div class="skfill" style="width:75%;background:linear-gradient(90deg,#7C3AED,#2563EB);"></div></div><span class="skpct">75%</span></div>
+      <div class="skrow"><span class="skname">Python (Analytics / AI)</span><div class="skbar"><div class="skfill" style="width:70%;background:linear-gradient(90deg,#7C3AED,#2563EB);"></div></div><span class="skpct">70%</span></div>
+    </div>
+    <div>
+      <div class="skgtitle">Strategy &amp; Governance</div>
+      <div class="skrow"><span class="skname">Regulatory / BOT Compliance</span><div class="skbar"><div class="skfill" style="width:92%;background:linear-gradient(90deg,#F59E0B,#7C3AED);"></div></div><span class="skpct">92%</span></div>
+      <div class="skrow"><span class="skname">Strategic Planning</span><div class="skbar"><div class="skfill" style="width:88%;background:linear-gradient(90deg,#F59E0B,#7C3AED);"></div></div><span class="skpct">88%</span></div>
+      <div class="skrow"><span class="skname">PDPA / Risk &amp; Governance</span><div class="skbar"><div class="skfill" style="width:82%;background:linear-gradient(90deg,#F59E0B,#7C3AED);"></div></div><span class="skpct">82%</span></div>
+      <div class="skrow"><span class="skname">Stakeholder Management</span><div class="skbar"><div class="skfill" style="width:87%;background:linear-gradient(90deg,#F59E0B,#7C3AED);"></div></div><span class="skpct">87%</span></div>
+      <div style="margin-top:12px;">
+        <div class="card">
+          <div class="slabel" style="margin-bottom:8px;">Technology Stack</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="chip">Power BI</span><span class="chip">Excel/VBA</span><span class="chip sk">Python</span>
+            <span class="chip sk">SQL</span><span class="chip vi">Oracle ERP</span><span class="chip vi">Dynamics AX</span>
+            <span class="chip go">Supabase</span><span class="chip go">Figma</span><span class="chip gr">React/Tailwind</span>
+            <span class="chip gr">Git</span><span class="chip">AI Analytics</span>
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:7px;">
+          <div class="tag tb" style="padding:5px 11px;">&#127481;&#127469; Thai (Native)</div>
+          <div class="tag ts" style="padding:5px 11px;">&#127468;&#127463; English (Intermediate)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sfooter">5 / 7</div>
+</div>
+
+<!-- ══════ SLIDE 6: WHY ACE (EN + TH) ══════ -->
+<div class="slide ace" id="slide-6">
+  <div class="slabel">Fit &amp; Motivation</div>
+
+  <!-- ENGLISH VERSION -->
+  <div class="en-only">
+    <div class="stitle">Why <span>Absolute Clean Energy (ACE)</span>?</div>
+    <div class="sdesc">Alignment between my FP&amp;A background and ACE's clean energy mission</div>
+    <div class="ace-abar"><p>My background in <strong>Financial Modeling &bull; Project Finance &bull; FP&amp;A &bull; Strategic Planning &bull; Data Analytics</strong><br>aligns directly with ACE's mission to deliver <strong>clean, safe, secure &amp; sustainable energy</strong> for the future.</p></div>
+    <div class="grid3" style="margin-bottom:13px;">
+      <div class="vcard"><div class="vicon">&#9883;&#65039;</div><div class="vtitle">Energy Finance Ready</div><div class="vdesc">Reviewed a Solar Farm DCF model — WACC, IRR/NPV, DSCR, debt sculpting, FCFF/FCFE &amp; energy yield assumptions (P75). Identified 11 findings with EXCOM-ready recommendations.</div></div>
+      <div class="vcard"><div class="vicon">&#128200;</div><div class="vtitle">FP&amp;A &amp; Budget Cycle</div><div class="vdesc">5 years leading group-wide budgeting, forecasting &amp; variance analysis. Ready to support ACE's annual planning cycle, investment evaluation &amp; management reporting.</div></div>
+      <div class="vcard"><div class="vicon">&#129302;</div><div class="vtitle">Data &amp; Digital Mindset</div><div class="vdesc">Python, Power BI, AI-assisted analytics — enabling data-driven financial decisions and operational dashboards to support ACE's growth and clean energy transition.</div></div>
+    </div>
+    <div class="grid2">
+      <div class="ace-hrow"><span class="hicon">&#128279;</span><span class="htext"><strong>Cross-functional Execution</strong> &mdash; Proven track record coordinating Finance, Engineering, IT &amp; Legal to deliver complex projects on time and on budget</span></div>
+      <div class="ace-hrow"><span class="hicon">&#127758;</span><span class="htext"><strong>ESG &amp; Sustainability Alignment</strong> &mdash; Motivated to contribute to ACE's vision as Thailand's model clean energy company — responsible to environment, society &amp; shareholders</span></div>
+    </div>
+  </div>
+
+  <!-- THAI VERSION -->
+  <div class="th-only">
+    <div class="stitle">ทำไมถึงเลือก <span>Absolute Clean Energy (ACE)</span>?</div>
+    <div class="sdesc">ความสอดคล้องระหว่างประสบการณ์ FP&amp;A ของผมกับพันธกิจพลังงานสะอาดของ ACE</div>
+    <div class="ace-abar"><p>ประสบการณ์ด้าน <strong>Financial Modeling &bull; Project Finance &bull; FP&amp;A &bull; Strategic Planning &bull; Data Analytics</strong><br>สอดคล้องโดยตรงกับภารกิจของ ACE ในการผลิตพลังงานที่ <strong>สะอาด ปลอดภัย มั่นคง และยั่งยืน</strong></p></div>
+    <div class="grid3" style="margin-bottom:13px;">
+      <div class="vcard"><div class="vicon">&#9883;&#65039;</div><div class="vtitle">พร้อมสำหรับ Energy Finance</div><div class="vdesc">ทบทวน Solar Farm DCF model — WACC, IRR/NPV, DSCR, debt sculpting, FCFF/FCFE และสมมติฐาน P75 Energy Yield พร้อมเสนอแนะ 11 ประเด็นสำหรับนำเสนอ EXCOM</div></div>
+      <div class="vcard"><div class="vicon">&#128200;</div><div class="vtitle">FP&amp;A &amp; วงรอบงบประมาณ</div><div class="vdesc">ประสบการณ์ 5 ปีในการวางแผนงบประมาณ Forecast และ Variance Analysis ระดับ Group พร้อมรองรับรอบงบประมาณประจำปีและการประเมินการลงทุนของ ACE</div></div>
+      <div class="vcard"><div class="vicon">&#129302;</div><div class="vtitle">Data &amp; Digital Mindset</div><div class="vdesc">Python, Power BI, AI Analytics — พร้อมสร้าง Dashboard และ Reporting เพื่อสนับสนุนการตัดสินใจด้านการเงินและการดำเนินงานของ ACE</div></div>
+    </div>
+    <div class="grid2">
+      <div class="ace-hrow"><span class="hicon">&#128279;</span><span class="htext"><strong>การทำงานข้ามสายงาน</strong> &mdash; ประสานงาน Finance, Engineering, IT และ Legal เพื่อส่งมอบโครงการที่ซับซ้อนได้ตามเวลาและงบประมาณ</span></div>
+      <div class="ace-hrow"><span class="hicon">&#127758;</span><span class="htext"><strong>ความสอดคล้องกับ ESG</strong> &mdash; มีแรงบันดาลใจที่จะสนับสนุนวิสัยทัศน์ของ ACE ในการเป็นโรงไฟฟ้าพลังงานสะอาดต้นแบบของโลก</span></div>
+    </div>
+  </div>
+
+  <div class="sfooter">6 / 7</div>
+</div>
+
+<!-- ══════ SLIDE 7: CLOSING (EN + TH) ══════ -->
+<div class="slide ace" id="slide-7">
+  <div class="slabel">Thank You</div>
+
+  <!-- ENGLISH VERSION -->
+  <div class="en-only">
+    <div class="stitle" style="font-size:2rem;margin-bottom:6px;">Let's Power Thailand's <span>Clean Energy Future</span> Together &#9883;&#65039;</div>
+    <div class="grid2" style="margin-top:14px;margin-bottom:14px;">
+      <div class="ace-box"><span style="font-size:1.3rem;">&#9883;&#65039;</span><div><div style="font-weight:600;color:#D1DEFF;margin-bottom:3px;">Energy Finance &amp; Model Review</div><div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6;">Solar Farm DCF, WACC, IRR/NPV, DSCR — ready to support ACE's project finance and investment evaluation</div></div></div>
+      <div class="ace-box"><span style="font-size:1.3rem;">&#128202;</span><div><div style="font-weight:600;color:#D1DEFF;margin-bottom:3px;">FP&amp;A &amp; Strategic Reporting</div><div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6;">Budgeting, Forecasting, KPI Dashboard, EXCOM Reporting — supporting senior management decision-making</div></div></div>
+      <div class="ace-box blue"><span style="font-size:1.3rem;">&#128640;</span><div><div style="font-weight:600;color:#D1DEFF;margin-bottom:3px;">Cross-functional Leadership</div><div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6;">Coordinating Finance, Engineering, IT &amp; Legal to deliver complex projects effectively and on schedule</div></div></div>
+      <div class="ace-box blue"><span style="font-size:1.3rem;">&#129302;</span><div><div style="font-weight:600;color:#D1DEFF;margin-bottom:3px;">Data &amp; Digital Innovation</div><div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6;">Python AI Analytics, Power BI, SQL — bringing a data-driven culture to ACE's financial planning</div></div></div>
+    </div>
+    <div style="text-align:center;">
+      <div class="contact-bar">
+        <div class="contact-item"><div class="contact-lbl">Email</div><div class="contact-val">p.chaisirithawornkun@gmail.com</div></div>
+        <div class="divider"></div>
+        <div class="contact-item"><div class="contact-lbl">Phone</div><div class="contact-val">(+66) 92-264-5205</div></div>
+        <div class="divider"></div>
+        <div class="contact-item"><div class="contact-lbl">Line ID</div><div class="contact-val">pitipat.c</div></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:10px;font-size:.9rem;color:var(--text-secondary);">Q&amp;A &mdash; I'd love to discuss how I can contribute to ACE's clean energy mission &#127774;</div>
+  </div>
+
+  <!-- THAI VERSION -->
+  <div class="th-only">
+    <div class="stitle" style="font-size:2rem;margin-bottom:6px;">ร่วมขับเคลื่อน<span>พลังงานสะอาด</span>ของประเทศไทยไปด้วยกัน &#9883;&#65039;</div>
+    <div class="grid2" style="margin-top:14px;margin-bottom:14px;">
+      <div class="ace-box"><span style="font-size:1.3rem;">&#9883;&#65039;</span><div><div style="font-weight:600;color:#D1DEFF;margin-bottom:3px;">Energy Finance &amp; Model Review</div><div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6;">Solar Farm DCF, WACC, IRR/NPV, DSCR — พร้อมรองรับงาน Project Finance และการประเมินการลงทุนของ ACE</div></div></div>
+      <div class="ace-box"><span style="font-size:1.3rem;">&#128202;</span><div><div style="font-weight:600;color:#D1DEFF;margin-bottom:3px;">FP&amp;A &amp; Strategic Reporting</div><div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6;">Budgeting, Forecasting, KPI Dashboard, EXCOM Reporting — สนับสนุนการตัดสินใจของผู้บริหารระดับสูง</div></div></div>
+      <div class="ace-box blue"><span style="font-size:1.3rem;">&#128640;</span><div><div style="font-weight:600;color:#D1DEFF;margin-bottom:3px;">Cross-functional Leadership</div><div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6;">ประสานงานข้ามสายงาน Finance, Engineering, IT และ Legal เพื่อส่งมอบโครงการอย่างมีประสิทธิภาพ</div></div></div>
+      <div class="ace-box blue"><span style="font-size:1.3rem;">&#129302;</span><div><div style="font-weight:600;color:#D1DEFF;margin-bottom:3px;">Data &amp; Digital Innovation</div><div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6;">Python AI Analytics, Power BI, SQL — นำ Data-Driven Culture มาขับเคลื่อนการวางแผนทางการเงินของ ACE</div></div></div>
+    </div>
+    <div style="text-align:center;">
+      <div class="contact-bar">
+        <div class="contact-item"><div class="contact-lbl">Email</div><div class="contact-val">p.chaisirithawornkun@gmail.com</div></div>
+        <div class="divider"></div>
+        <div class="contact-item"><div class="contact-lbl">Phone</div><div class="contact-val">(+66) 92-264-5205</div></div>
+        <div class="divider"></div>
+        <div class="contact-item"><div class="contact-lbl">Line ID</div><div class="contact-val">pitipat.c</div></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:10px;font-size:.9rem;color:var(--text-secondary);">Q&amp;A &mdash; ยินดีตอบคำถามและพูดคุยถึงแนวทางที่ผมจะสร้างคุณค่าให้กับ ACE &#127774;</div>
+  </div>
+
+  <div class="sfooter">7 / 7 &nbsp;|&nbsp; Absolute Clean Energy (ACE)</div>
+</div>
+
+</div><!-- /slides -->
+
+<!-- LANG TOGGLE (shows on slides 6-7 only) -->
+<div id="langToggle">
+  <div class="lang-opt active" id="optEN" onclick="setLang('en')">EN</div>
+  <div class="lang-opt" id="optTH" onclick="setLang('th')">TH</div>
+</div>
+
+<div id="nav">
+  <button id="btn-prev" onclick="prevSlide()">&#9664;</button>
+  <div class="dnav" id="dot-nav"></div>
+  <span id="slide-counter">1 / 7</span>
+  <button id="btn-next" onclick="nextSlide()">&#9654;</button>
+</div>
+
+<script>
+  const TOTAL = 7;
+  let current = 1;
+  let lang = 'en';
+
+  // Build dots
+  const dotNav = document.getElementById('dot-nav');
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotNav.appendChild(d);
+  }
+
+  function updateDots() {
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === current));
+    document.getElementById('slide-counter').textContent = current + ' / ' + TOTAL;
+    document.getElementById('btn-prev').disabled = current === 1;
+    document.getElementById('btn-next').disabled = current === TOTAL;
+    // Show/hide lang toggle
+    const toggle = document.getElementById('langToggle');
+    toggle.classList.toggle('visible', current >= 6);
+  }
+
+  function goTo(n) {
+    const prev = document.getElementById('slide-' + current);
+    prev.classList.remove('active'); prev.classList.add('exit');
+    setTimeout(() => prev.classList.remove('exit'), 600);
+    current = n;
+    document.getElementById('slide-' + current).classList.add('active');
+    updateDots();
+  }
+
+  function nextSlide() { if (current < TOTAL) goTo(current + 1); }
+  function prevSlide() { if (current > 1) goTo(current - 1); }
+
+  function setLang(l) {
+    lang = l;
+    document.body.classList.toggle('th-mode', l === 'th');
+    document.getElementById('optEN').classList.toggle('active', l === 'en');
+    document.getElementById('optTH').classList.toggle('active', l === 'th');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'Home') goTo(1);
+    if (e.key === 'End') goTo(TOTAL);
+  });
+  let tx = null;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    if (!tx) return;
+    const dx = tx - e.changedTouches[0].clientX;
+    if (Math.abs(dx) > 50) { dx > 0 ? nextSlide() : prevSlide(); }
+    tx = null;
+  });
+
+  updateDots();
+</script>
+</body>
+</html>

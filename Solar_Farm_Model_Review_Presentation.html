@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Farm Financial Model Review — ACE FP&A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Prompt:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* ── ACE Brand Colors ── */
+  --ace-green:  #269558;
+  --ace-blue:   #2C4B97;
+  --ace-white:  #FFFFFF;
+
+  /* ── Derived tokens ── */
+  --c-bg:       #07101e;          /* very dark navy */
+  --c-bg2:      #0c1929;          /* slightly lighter navy */
+  --c-surface:  rgba(44,75,151,0.10);
+  --c-border:   rgba(255,255,255,0.08);
+  --c-green:    #269558;          /* ACE green */
+  --c-green2:   #1e7a47;          /* darker green */
+  --c-blue:     #2C4B97;          /* ACE blue */
+  --c-blue2:    #3a5db8;          /* slightly lighter blue */
+  --c-text:     #f0f4ff;
+  --c-muted:    #5a708a;
+  --c-muted2:   #8ea7c2;
+  --c-high:     #f05c6e;          /* warm red (risk) */
+  --c-med:      #e8a020;          /* amber (medium) */
+  --c-low:      #5a9fd4;          /* muted blue (low) */
+  --c-pos:      #269558;          /* ACE green for positive */
+  --radius:     16px;
+  --speed:      .48s;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 15px; }
+
+body {
+  font-family: 'Inter','Prompt',sans-serif;
+  background: var(--c-bg);
+  color: var(--c-text);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+}
+
+/* ──── ANIMATED BACKGROUND ──── */
+body::before {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 5% 10%,  rgba(38,149,88,.09)  0%, transparent 65%),
+    radial-gradient(ellipse 50% 60% at 95% 85%, rgba(44,75,151,.10)  0%, transparent 65%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(44,75,151,.04)  0%, transparent 70%);
+  animation: bgPulse 12s ease-in-out infinite alternate;
+}
+@keyframes bgPulse {
+  0%   { opacity:.55; }
+  100% { opacity:1; }
+}
+
+/* Grid lines */
+body::after {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    linear-gradient(rgba(44,75,151,.06)  1px, transparent 1px),
+    linear-gradient(90deg, rgba(44,75,151,.06) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* ──── HEADER ──── */
+header {
+  position:relative; z-index:20;
+  display:flex; align-items:center; justify-content:space-between;
+  padding: .9rem 2.5rem;
+  background: rgba(7,16,30,.9);
+  border-bottom: 1px solid var(--c-border);
+  backdrop-filter: blur(12px);
+  flex-shrink: 0;
+}
+
+.logo {
+  display:flex; align-items:center; gap:.6rem;
+}
+.logo-dot {
+  width:10px; height:10px; border-radius:50%;
+  background: var(--c-green);
+  box-shadow: 0 0 12px var(--c-green);
+  animation: logoPulse 2.5s ease-in-out infinite;
+}
+@keyframes logoPulse {
+  0%,100% { transform:scale(1); opacity:1; }
+  50%      { transform:scale(1.4); opacity:.7; }
+}
+.logo-text {
+  font-size:.78rem; font-weight:700; letter-spacing:.14em;
+  color:var(--c-text); text-transform:uppercase;
+}
+.logo-sep { color:var(--c-muted); margin: 0 .2rem; }
+
+.header-right { display:flex; align-items:center; gap:1rem; }
+
+/* Progress Bar */
+.progress-bar-wrap {
+  width:120px; height:4px;
+  background:rgba(255,255,255,.08); border-radius:10px; overflow:hidden;
+}
+.progress-bar-fill {
+  height:100%; border-radius:10px;
+  background: linear-gradient(90deg, var(--c-green), var(--c-blue));
+  transition: width .4s ease;
+}
+
+/* Lang Toggle */
+.lang-btn {
+  display:flex; background:rgba(255,255,255,.05);
+  border:1px solid var(--c-border); border-radius:40px;
+  padding:3px; cursor:pointer; position:relative; overflow:hidden;
+  width:68px; height:28px;
+}
+.lang-opt {
+  flex:1; text-align:center; font-size:.7rem; font-weight:700;
+  line-height:22px; z-index:2; color:var(--c-muted); transition:color .25s;
+}
+.lang-opt.on { color:#07101e; }
+.lang-pill {
+  position:absolute; top:2px; left:2px;
+  width:30px; height:22px; border-radius:30px;
+  background: var(--c-green);
+  transition: transform .3s cubic-bezier(.4,0,.2,1); z-index:1;
+  box-shadow:0 2px 8px rgba(38,149,88,.4);
+}
+body.en .lang-pill { transform:translateX(32px); }
+
+/* ──── VIEWPORT ──── */
+.vp {
+  flex:1; position:relative; overflow:hidden; z-index:5;
+  display:flex; align-items:stretch;
+}
+
+/* ──── SLIDES ──── */
+.slide {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; justify-content:center;
+  padding:1.8rem 2.5rem 1.2rem;
+  opacity:0; visibility:hidden;
+  transform: translateX(60px) scale(.97);
+  transition:
+    opacity var(--speed) cubic-bezier(.4,0,.2,1),
+    visibility var(--speed),
+    transform var(--speed) cubic-bezier(.34,1.3,.64,1);
+  will-change: transform, opacity;
+}
+.slide.active {
+  opacity:1; visibility:visible; transform:translateX(0) scale(1);
+}
+.slide.prev-slide {
+  transform:translateX(-60px) scale(.97);
+}
+
+/* Card */
+.card {
+  background: var(--c-surface);
+  border:1px solid var(--c-border);
+  border-radius: var(--radius);
+  backdrop-filter:blur(20px);
+  position:relative; overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.card::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(135deg, rgba(255,255,255,.025) 0%, transparent 60%);
+}
+
+/* ──── TYPOGRAPHY ──── */
+.slide-tag {
+  display:inline-flex; align-items:center; gap:.4rem;
+  background:rgba(38,149,88,.1); color:var(--c-green);
+  border:1px solid rgba(38,149,88,.25); border-radius:40px;
+  font-size:.68rem; font-weight:700; letter-spacing:.1em;
+  padding:.28rem .8rem; margin-bottom:1.2rem; text-transform:uppercase;
+}
+.slide-tag .dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+h1 {
+  font-size:2.6rem; font-weight:900; line-height:1.18; letter-spacing:-.025em;
+  background:linear-gradient(130deg, #ffffff 30%, #a8d5bc 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  margin-bottom:.8rem;
+}
+.lead { font-size:1rem; color:var(--c-muted2); line-height:1.6; max-width:680px; }
+
+.section-head {
+  display:flex; align-items:center; gap:.7rem; margin-bottom:1.2rem;
+}
+.section-num {
+  font-family:'JetBrains Mono',monospace; font-size:.75rem; font-weight:600;
+  color:var(--c-green); background:rgba(38,149,88,.12);
+  border:1px solid rgba(38,149,88,.22); border-radius:6px;
+  padding:.15rem .45rem;
+}
+.section-title { font-size:1.5rem; font-weight:700; }
+.section-sub { font-size:.85rem; color:var(--c-muted2); margin-top:.15rem; }
+
+/* Meta strip */
+.meta-strip {
+  display:flex; gap:2.5rem;
+  border-top:1px solid rgba(255,255,255,.06);
+  padding-top:1.2rem; margin-top:2rem;
+}
+.meta-item { display:flex; flex-direction:column; gap:.2rem; }
+.meta-lbl { font-size:.65rem; color:var(--c-muted); text-transform:uppercase; letter-spacing:.08em; }
+.meta-val { font-size:.9rem; font-weight:600; }
+
+/* ──── SLIDE 1 COVER ──── */
+#s1 .inner { max-width:740px; }
+
+/* ──── SLIDE 2 POSITIVE OBSERVATIONS ──── */
+.pos-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:1rem;
+}
+.pos-card {
+  background:rgba(38,149,88,.05);
+  border:1px solid rgba(38,149,88,.15);
+  border-radius:12px; padding:1.1rem 1.2rem;
+  transition:all .25s ease;
+}
+.pos-card:hover {
+  transform:translateY(-3px);
+  border-color:rgba(38,149,88,.4);
+  box-shadow:0 8px 24px rgba(38,149,88,.1);
+}
+.pos-icon { font-size:1.4rem; margin-bottom:.5rem; }
+.pos-title { font-size:.88rem; font-weight:600; margin-bottom:.3rem; color:var(--c-pos); }
+.pos-desc { font-size:.78rem; color:var(--c-muted2); line-height:1.5; }
+
+/* ──── SLIDE 3 KEY FINDINGS ──── */
+.findings-layout {
+  display:grid; grid-template-columns:1fr 420px; gap:1.2rem;
+  height:calc(100% - 90px);
+}
+.findings-scroll {
+  overflow-y:auto; display:flex; flex-direction:column; gap:.5rem;
+  padding-right:.4rem;
+}
+.findings-scroll::-webkit-scrollbar { width:3px; }
+.findings-scroll::-webkit-scrollbar-thumb { background:rgba(255,255,255,.12); border-radius:4px; }
+
+.f-item {
+  display:flex; align-items:center; gap:.9rem;
+  padding:.75rem 1rem; border-radius:10px;
+  background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.04);
+  cursor:pointer; transition:all .2s ease;
+}
+.f-item:hover { background:rgba(255,255,255,.04); transform:translateX(3px); }
+.f-item.sel { background:rgba(255,255,255,.05); }
+.f-item.sel-high { border-color:rgba(240,92,110,.4); }
+.f-item.sel-med  { border-color:rgba(232,160,32,.4); }
+.f-item.sel-low  { border-color:rgba(44,75,151,.5); }
+
+.prio {
+  font-size:.58rem; font-weight:800; letter-spacing:.06em;
+  padding:.2rem .45rem; border-radius:4px; white-space:nowrap; text-align:center;
+  min-width:52px;
+}
+.p-high { background:rgba(240,92,110,.12); color:var(--c-high); border:1px solid rgba(240,92,110,.25); }
+.p-med  { background:rgba(232,160,32,.12); color:var(--c-med); border:1px solid rgba(232,160,32,.25); }
+.p-low  { background:rgba(44,75,151,.18); color:var(--c-low); border:1px solid rgba(44,75,151,.35); }
+
+.f-name { font-size:.88rem; font-weight:500; flex:1; }
+.f-arr { font-size:.75rem; color:var(--c-muted); }
+
+/* Detail Panel */
+.detail-panel {
+  background:rgba(7,16,30,.6);
+  border:1px solid rgba(255,255,255,.06); border-radius:12px;
+  padding:1.4rem; display:flex; flex-direction:column; gap:1.1rem;
+  overflow-y:auto;
+}
+.detail-panel::-webkit-scrollbar { width:3px; }
+.detail-panel::-webkit-scrollbar-thumb { background:rgba(255,255,255,.1); border-radius:4px; }
+
+.dp-header { border-bottom:1px solid rgba(255,255,255,.06); padding-bottom:.9rem; }
+.dp-title { font-size:1.1rem; font-weight:700; margin-bottom:.5rem; }
+.dp-block h5 {
+  font-size:.65rem; color:var(--c-muted); text-transform:uppercase;
+  letter-spacing:.06em; margin-bottom:.45rem;
+  display:flex; align-items:center; gap:.3rem;
+}
+.dp-block p { font-size:.82rem; line-height:1.58; }
+.impact-bar { border-left:3px solid var(--c-med); padding-left:.7rem; }
+.rec-box {
+  background:rgba(38,149,88,.07); border:1px solid rgba(38,149,88,.2);
+  border-radius:8px; padding:.65rem .8rem; color:#9dddb8;
+  font-size:.82rem; line-height:1.55;
+}
+
+/* ──── SLIDE 4 ENHANCEMENTS ──── */
+.enh-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:1rem;
+  margin-top:.8rem;
+}
+.enh-card {
+  background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.05);
+  border-radius:12px; padding:1.3rem;
+  display:flex; flex-direction:column; justify-content:space-between;
+  min-height:200px; transition:all .25s ease;
+}
+.enh-card:hover {
+  transform:translateY(-4px);
+  border-color:rgba(44,75,151,.45);
+  box-shadow:0 10px 28px rgba(44,75,151,.12);
+}
+.enh-num {
+  font-family:'JetBrains Mono',monospace; font-size:.7rem; font-weight:600;
+  color:var(--c-blue2); background:rgba(44,75,151,.15); border-radius:5px;
+  width:22px; height:22px; display:flex; align-items:center; justify-content:center;
+  margin-bottom:.8rem;
+}
+.enh-title { font-size:.92rem; font-weight:700; margin-bottom:.4rem; }
+.enh-desc { font-size:.76rem; color:var(--c-muted2); line-height:1.55; flex:1; margin-bottom:.8rem; }
+.enh-benefit {
+  border-top:1px solid rgba(255,255,255,.05); padding-top:.6rem;
+  font-size:.7rem; color:var(--c-blue); font-weight:600;
+}
+
+/* ──── SLIDE 5 CONCLUSION ──── */
+.concl-grid {
+  display:grid; grid-template-columns:1.15fr .85fr; gap:1.5rem;
+  height:calc(100% - 90px);
+}
+.concl-bullets { display:flex; flex-direction:column; gap:.9rem; margin-top:.5rem; }
+.c-bullet { display:flex; gap:.9rem; align-items:flex-start; }
+.c-num {
+  font-size:.82rem; font-weight:700; color:var(--c-green);
+  background:rgba(38,149,88,.12); border:1px solid rgba(38,149,88,.25);
+  border-radius:50%; width:30px; height:30px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+}
+.c-bullet h4 { font-size:.88rem; font-weight:600; margin-bottom:.2rem; }
+.c-bullet p  { font-size:.78rem; color:var(--c-muted2); line-height:1.5; }
+
+.concl-visual {
+  background:radial-gradient(circle at 50% 40%, rgba(38,149,88,.07) 0%, transparent 70%);
+  border:1px dashed rgba(38,149,88,.25); border-radius:16px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:1rem; padding:2rem;
+}
+.verdict-ring {
+  width:120px; height:120px; border-radius:50%;
+  border:2px solid rgba(38,149,88,.3);
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
+  animation:ringGlow 3s ease-in-out infinite alternate;
+}
+@keyframes ringGlow {
+  0%   { box-shadow:0 0 15px rgba(38,149,88,.2); }
+  100% { box-shadow:0 0 40px rgba(38,149,88,.5); }
+}
+.verdict-emoji { font-size:3rem; }
+.verdict-text { font-size:.82rem; font-weight:700; text-align:center; letter-spacing:.06em; text-transform:uppercase; color:var(--c-pos); }
+.verdict-sub  { font-size:.72rem; color:var(--c-muted2); text-align:center; }
+
+.summary-pills { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center; }
+.pill {
+  font-size:.65rem; font-weight:600; padding:.25rem .6rem; border-radius:20px;
+  background:rgba(38,149,88,.08); color:var(--c-green);
+  border:1px solid rgba(38,149,88,.2);
+}
+
+/* ──── FOOTER ──── */
+footer {
+  position:relative; z-index:20; flex-shrink:0;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:.75rem 2.5rem;
+  background:rgba(7,16,30,.88);
+  border-top:1px solid var(--c-border);
+  backdrop-filter:blur(12px);
+}
+
+.ft-info { font-size:.7rem; color:var(--c-muted); display:flex; align-items:center; gap:.8rem; }
+.key-hint {
+  font-family:'JetBrains Mono',monospace; font-size:.65rem;
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.07);
+  border-radius:4px; padding:.15rem .4rem; color:var(--c-muted2);
+}
+
+.dots { display:flex; gap:.45rem; }
+.dot {
+  width:7px; height:7px; border-radius:50%;
+  background:rgba(255,255,255,.12); cursor:pointer;
+  transition:all .3s ease;
+}
+.dot.on {
+  background:var(--c-green); transform:scale(1.35);
+  box-shadow:0 0 8px var(--c-green);
+}
+
+.nav-btns { display:flex; gap:.6rem; }
+.nbtn {
+  width:38px; height:38px; border-radius:50%;
+  background:rgba(255,255,255,.04); border:1px solid var(--c-border);
+  color:var(--c-text); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:.85rem; transition:all .22s ease; outline:none;
+}
+.nbtn:hover {
+  background:rgba(38,149,88,.12); border-color:var(--c-green);
+  color:var(--c-green); box-shadow:0 0 12px rgba(38,149,88,.25);
+}
+.nbtn:active { transform:scale(.9); }
+.nbtn:disabled {
+  opacity:.2; cursor:not-allowed;
+  background:rgba(255,255,255,.01); box-shadow:none; border-color:var(--c-border); color:var(--c-muted);
+}
+
+/* ──── SLIDE COUNTER ──── */
+.slide-counter {
+  font-family:'JetBrains Mono',monospace; font-size:.7rem; color:var(--c-muted2);
+}
+
+/* ──── TOOLTIP (summary overlay) ──── */
+</style>
+</head>
+<body class="th">
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <span class="logo-text">Solar Farm</span>
+    <span class="logo-sep">·</span>
+    <span class="logo-text" style="color:var(--c-muted)">Financial Model Review</span>
+  </div>
+  <div class="header-right">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progBar" style="width:20%"></div>
+    </div>
+    <div class="lang-btn" onclick="toggleLang()" id="langBtn">
+      <div class="lang-pill"></div>
+      <div class="lang-opt on" id="lTH">TH</div>
+      <div class="lang-opt" id="lEN">EN</div>
+    </div>
+  </div>
+</header>
+
+<div class="vp">
+
+  <!-- ═══════════════════ SLIDE 1 COVER ═══════════════════ -->
+  <div class="slide active" id="s1">
+    <div class="inner">
+      <div class="slide-tag"><span class="dot"></span><span data-th="รายงานตรวจสอบแบบจำลองทางการเงิน" data-en="EXECUTIVE REVIEW REPORT">รายงานตรวจสอบแบบจำลองทางการเงิน</span></div>
+      <h1 data-th="Solar Farm Power Plant<br>Financial Model Review" data-en="Solar Farm Power Plant<br>Financial Model Review">Solar Farm Power Plant<br>Financial Model Review</h1>
+      <p class="lead" data-th="ทบทวนแบบจำลองทางการเงินในมิติ: โครงสร้างโมเดล, สมมติฐานหลัก, ตรรกะการคำนวณ, วิธีการประเมินมูลค่า (Valuation) และตัวชี้วัด Project Finance ก่อนนำเสนอคณะกรรมการบริหาร (EXCOM)" data-en="The Financial Model has been reviewed across five dimensions: model structure, key assumptions, financial calculation logic, valuation methodology, and project finance metrics — prior to submission to EXCOM.">ทบทวนแบบจำลองทางการเงินในมิติ: โครงสร้างโมเดล, สมมติฐานหลัก, ตรรกะการคำนวณ, วิธีการประเมินมูลค่า (Valuation) และตัวชี้วัด Project Finance ก่อนนำเสนอคณะกรรมการบริหาร (EXCOM)</p>
+
+      <!-- Overview cards -->
+      <div style="display:flex;gap:1rem;margin-top:2rem;">
+        <div style="background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.18);border-radius:12px;padding:1rem 1.4rem;display:flex;flex-direction:column;gap:.25rem;min-width:140px;">
+          <span style="font-size:1.8rem;font-weight:900;color:var(--c-high);">3</span>
+          <span style="font-size:.7rem;color:var(--c-muted2);" data-th="ประเด็นความเสี่ยงสูง" data-en="HIGH priority findings">ประเด็นความเสี่ยงสูง</span>
+        </div>
+        <div style="background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.18);border-radius:12px;padding:1rem 1.4rem;display:flex;flex-direction:column;gap:.25rem;min-width:140px;">
+          <span style="font-size:1.8rem;font-weight:900;color:var(--c-med);">6</span>
+          <span style="font-size:.7rem;color:var(--c-muted2);" data-th="ประเด็นความเสี่ยงปานกลาง" data-en="MEDIUM priority findings">ประเด็นความเสี่ยงปานกลาง</span>
+        </div>
+        <div style="background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.18);border-radius:12px;padding:1rem 1.4rem;display:flex;flex-direction:column;gap:.25rem;min-width:140px;">
+          <span style="font-size:1.8rem;font-weight:900;color:var(--c-low);">2</span>
+          <span style="font-size:.7rem;color:var(--c-muted2);" data-th="ประเด็นความเสี่ยงต่ำ" data-en="LOW priority findings">ประเด็นความเสี่ยงต่ำ</span>
+        </div>
+        <div style="background:rgba(38,149,88,.08);border:1px solid rgba(38,149,88,.22);border-radius:12px;padding:1rem 1.4rem;display:flex;flex-direction:column;gap:.25rem;min-width:140px;">
+          <span style="font-size:1.8rem;font-weight:900;color:var(--c-pos);">6</span>
+          <span style="font-size:.7rem;color:var(--c-muted2);" data-th="จุดแข็งที่ยืนยันแล้ว" data-en="Confirmed strengths">จุดแข็งที่ยืนยันแล้ว</span>
+        </div>
+        <div style="background:rgba(44,75,151,.12);border:1px solid rgba(44,75,151,.28);border-radius:12px;padding:1rem 1.4rem;display:flex;flex-direction:column;gap:.25rem;min-width:140px;">
+          <span style="font-size:1.8rem;font-weight:900;color:var(--c-blue);">6</span>
+          <span style="font-size:.7rem;color:var(--c-muted2);" data-th="ข้อเสนอแนะเพิ่มเติม" data-en="Enhancement recommendations">ข้อเสนอแนะเพิ่มเติม</span>
+        </div>
+      </div>
+
+      <div class="meta-strip">
+        <div class="meta-item">
+          <span class="meta-lbl" data-th="ผู้จัดทำ" data-en="Prepared By">ผู้จัดทำ</span>
+          <span class="meta-val">Pitipat Chaisirithawornkun</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-lbl" data-th="ตำแหน่งที่สมัคร" data-en="Applied Position">ตำแหน่งที่สมัคร</span>
+          <span class="meta-val">FP&amp;A Manager — Absolute Clean Energy (ACE)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-lbl" data-th="สถานะโมเดล" data-en="Model Status">สถานะโมเดล</span>
+          <span class="meta-val" style="color:var(--c-med);" data-th="⚠️ ต้องตรวจสอบก่อน EXCOM" data-en="⚠️ Requires Validation Pre-EXCOM">⚠️ ต้องตรวจสอบก่อน EXCOM</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SLIDE 2 POSITIVE OBSERVATIONS ═══════════════════ -->
+  <div class="slide" id="s2">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <div>
+        <div class="section-title" data-th="จุดแข็งของแบบจำลอง (Positive Observations)" data-en="Positive Observations">จุดแข็งของแบบจำลอง (Positive Observations)</div>
+        <div class="section-sub" data-th="แบบจำลองมีโครงสร้างที่สมเหตุสมผลและใช้มาตรฐาน Project Finance ที่เหมาะสมในหลายด้าน" data-en="The model demonstrates sound structure and applies internationally accepted project finance standards.">แบบจำลองมีโครงสร้างที่สมเหตุสมผลและใช้มาตรฐาน Project Finance ที่เหมาะสมในหลายด้าน</div>
+      </div>
+    </div>
+    <div class="pos-grid">
+      <div class="pos-card">
+        <div class="pos-icon">🔗</div>
+        <div class="pos-title" data-th="โครงสร้างคำนวณเป็นระบบ" data-en="Logical Calculation Flow">โครงสร้างคำนวณเป็นระบบ</div>
+        <div class="pos-desc" data-th="ไหลจากสมมติฐาน → รายได้ → ค่าใช้จ่าย → การจัดหาเงิน → กระแสเงินสด → การประเมินมูลค่า ตามมาตรฐาน Project Finance สากล" data-en="Flows logically from assumptions → revenue → costs → financing → cash flows → valuation, following international project finance standards.">ไหลจากสมมติฐาน → รายได้ → ค่าใช้จ่าย → การจัดหาเงิน → กระแสเงินสด → การประเมินมูลค่า ตามมาตรฐาน Project Finance สากล</div>
+      </div>
+      <div class="pos-card">
+        <div class="pos-icon">📐</div>
+        <div class="pos-title" data-th="ใช้ XNPV แทน NPV มาตรฐาน" data-en="XNPV-Based Valuation">ใช้ XNPV แทน NPV มาตรฐาน</div>
+        <div class="pos-desc" data-th="ใช้ฟังก์ชัน XNPV ที่คำนวณตามวันที่กระแสเงินสดไหลจริง (Actual Dates) แม่นยำกว่า NPV ปกติสำหรับ Project Finance" data-en="Correctly applies XNPV based on actual cash flow dates — more accurate than period-based NPV for project finance modeling.">ใช้ฟังก์ชัน XNPV ที่คำนวณตามวันที่กระแสเงินสดไหลจริง (Actual Dates) แม่นยำกว่า NPV ปกติสำหรับ Project Finance</div>
+      </div>
+      <div class="pos-card">
+        <div class="pos-icon">⚡</div>
+        <div class="pos-title" data-th="รายได้ผูกกับการผลิตไฟฟ้าและ FiT" data-en="Revenue Linked to Generation & FiT">รายได้ผูกกับการผลิตไฟฟ้าและ FiT</div>
+        <div class="pos-desc" data-th="รายได้ถูกเชื่อมโยงสม่ำเสมอกับปริมาณผลิตไฟฟ้าและอัตรา FiT (Feed-in Tariff) ทำให้รายได้ตรงตามลักษณะธุรกิจจริง" data-en="Revenue is consistently linked to electricity generation volumes and the FiT rate — correctly reflecting the business model's core economics.">รายได้ถูกเชื่อมโยงสม่ำเสมอกับปริมาณผลิตไฟฟ้าและอัตรา FiT (Feed-in Tariff) ทำให้รายได้ตรงตามลักษณะธุรกิจจริง</div>
+      </div>
+      <div class="pos-card">
+        <div class="pos-icon">📊</div>
+        <div class="pos-title" data-th="แยก O&M / SG&A พร้อมอัตราเงินเฟ้อ" data-en="O&M & SG&A With Escalation">แยก O&M / SG&A พร้อมอัตราเงินเฟ้อ</div>
+        <div class="pos-desc" data-th="ค่าดำเนินงานและบำรุงรักษา (O&M) แยกจากค่าบริหาร (SG&A) อย่างชัดเจน และมีการกำหนดอัตราเติบโตตามเงินเฟ้อทั้งสองส่วน" data-en="Operating expenses (O&M) and administrative costs (SG&A) are clearly separated, each carrying appropriate inflation escalation assumptions.">ค่าดำเนินงานและบำรุงรักษา (O&M) แยกจากค่าบริหาร (SG&A) อย่างชัดเจน และมีการกำหนดอัตราเติบโตตามเงินเฟ้อทั้งสองส่วน</div>
+      </div>
+      <div class="pos-card">
+        <div class="pos-icon">🏦</div>
+        <div class="pos-title" data-th="FCFF / FCFE ถูกต้องตาม DCF มาตรฐาน" data-en="Standard FCFF / FCFE Structure">FCFF / FCFE ถูกต้องตาม DCF มาตรฐาน</div>
+        <div class="pos-desc" data-th="โครงสร้าง Free Cash Flow to Firm (FCFF) และ Free Cash Flow to Equity (FCFE) สอดคล้องกับมาตรฐาน DCF สากล" data-en="FCFF and FCFE structures are consistent with standard discounted cash flow methodology — ready for investor-grade review.">โครงสร้าง Free Cash Flow to Firm (FCFF) และ Free Cash Flow to Equity (FCFE) สอดคล้องกับมาตรฐาน DCF สากล</div>
+      </div>
+      <div class="pos-card">
+        <div class="pos-icon">🔄</div>
+        <div class="pos-title" data-th="กำหนดการชำระหนี้เชื่อมต่อแบบ Dynamic" data-en="Dynamic Debt Repayment Schedule">กำหนดการชำระหนี้เชื่อมต่อแบบ Dynamic</div>
+        <div class="pos-desc" data-th="กำหนดการชำระหนี้ผูกกับยอดคงค้างแบบ Dynamic และมีการรวม Terminal Land Value พร้อมภาษีธุรกรรมที่เกี่ยวข้องไว้ด้วย" data-en="Repayment schedule is dynamically linked with outstanding debt. Terminal land value is incorporated with applicable transaction taxes.">กำหนดการชำระหนี้ผูกกับยอดคงค้างแบบ Dynamic และมีการรวม Terminal Land Value พร้อมภาษีธุรกรรมที่เกี่ยวข้องไว้ด้วย</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SLIDE 3 KEY FINDINGS ═══════════════════ -->
+  <div class="slide" id="s3">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <div>
+        <div class="section-title" data-th="ข้อค้นพบหลักและข้อเสนอแนะ" data-en="Key Findings & Recommendations">ข้อค้นพบหลักและข้อเสนอแนะ</div>
+        <div class="section-sub" data-th="คลิกแต่ละรายการเพื่อดูรายละเอียด — ควรแก้ไขก่อนนำเสนอ EXCOM" data-en="Click each item for details — all should be addressed before EXCOM submission">คลิกแต่ละรายการเพื่อดูรายละเอียด — ควรแก้ไขก่อนนำเสนอ EXCOM</div>
+      </div>
+    </div>
+    <div class="findings-layout">
+      <div class="findings-scroll" id="fList"></div>
+      <div class="detail-panel" id="fDetail">
+        <div class="dp-header">
+          <div class="dp-title" id="dpTitle">—</div>
+          <span class="prio p-high" id="dpPrio">HIGH</span>
+        </div>
+        <div class="dp-block">
+          <h5 data-th="🔍 ผลการตรวจสอบ" data-en="🔍 Observation">🔍 ผลการตรวจสอบ</h5>
+          <p id="dpObs">—</p>
+        </div>
+        <div class="dp-block">
+          <h5 data-th="⚠️ ผลกระทบต่อธุรกิจ" data-en="⚠️ Business Impact">⚠️ ผลกระทบต่อธุรกิจ</h5>
+          <p class="impact-bar" id="dpImpact">—</p>
+        </div>
+        <div class="dp-block">
+          <h5 data-th="✅ ข้อเสนอแนะ" data-en="✅ Recommendation">✅ ข้อเสนอแนะ</h5>
+          <p class="rec-box" id="dpRec">—</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SLIDE 4 ENHANCEMENTS ═══════════════════ -->
+  <div class="slide" id="s4">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <div>
+        <div class="section-title" data-th="ข้อเสนอแนะเพื่อยกระดับการตัดสินใจ" data-en="Recommended Enhancements for Decision-Making">ข้อเสนอแนะเพื่อยกระดับการตัดสินใจ</div>
+        <div class="section-sub" data-th="ตัวชี้วัดและเครื่องมือเพิ่มเติมเพื่อให้ผู้บริหารมองเห็นความเสี่ยงได้ครอบคลุมยิ่งขึ้น" data-en="Additional metrics and tools to provide management with comprehensive project risk and return visibility">ตัวชี้วัดและเครื่องมือเพิ่มเติมเพื่อให้ผู้บริหารมองเห็นความเสี่ยงได้ครอบคลุมยิ่งขึ้น</div>
+      </div>
+    </div>
+    <div class="enh-grid">
+      <div class="enh-card">
+        <div>
+          <div class="enh-num">01</div>
+          <div class="enh-title" data-th="Payback Period" data-en="Payback Period">Payback Period</div>
+          <div class="enh-desc" data-th="เพิ่มระยะเวลาคืนทุนแบบดั้งเดิม (Payback Period) เพื่อแสดงว่าโครงการจะกู้คืนเงินทุนได้ภายในกี่ปี ช่วยให้ผู้บริหารเข้าใจสภาพคล่องของทุนในภาพรวม" data-en="Show capital recovery timeline to help management understand when the initial investment will be recovered — essential for liquidity assessment.">เพิ่มระยะเวลาคืนทุนแบบดั้งเดิม (Payback Period) เพื่อแสดงว่าโครงการจะกู้คืนเงินทุนได้ภายในกี่ปี ช่วยให้ผู้บริหารเข้าใจสภาพคล่องของทุนในภาพรวม</div>
+        </div>
+        <div class="enh-benefit" data-th="→ แสดงความเร็วในการกู้คืนทุน" data-en="→ Shows capital recovery timeline">→ แสดงความเร็วในการกู้คืนทุน</div>
+      </div>
+      <div class="enh-card">
+        <div>
+          <div class="enh-num">02</div>
+          <div class="enh-title" data-th="Discounted Payback Period" data-en="Discounted Payback Period">Discounted Payback Period</div>
+          <div class="enh-desc" data-th="คำนวณระยะเวลาคืนทุนหลังจากพิจารณามูลค่าเวลาของเงิน (Time Value of Money) ทำให้การประเมินครบถ้วนยิ่งขึ้น" data-en="Reflects recovery period after adjusting for time value of money — more rigorous than simple payback for long-tenor infrastructure projects.">คำนวณระยะเวลาคืนทุนหลังจากพิจารณามูลค่าเวลาของเงิน (Time Value of Money) ทำให้การประเมินครบถ้วนยิ่งขึ้น</div>
+        </div>
+        <div class="enh-benefit" data-th="→ ครอบคลุม Time Value of Money" data-en="→ Accounts for time value of money">→ ครอบคลุม Time Value of Money</div>
+      </div>
+      <div class="enh-card">
+        <div>
+          <div class="enh-num">03</div>
+          <div class="enh-title" data-th="Sensitivity Analysis Summary" data-en="Sensitivity Analysis Summary">Sensitivity Analysis Summary</div>
+          <div class="enh-desc" data-th="สร้างตาราง Sensitivity เทียบผลตอบแทน (IRR/NPV) ภายใต้การเปลี่ยนแปลงของ CAPEX, อัตราค่าไฟ (FiT), ผลผลิตพลังงาน และอัตราดอกเบี้ย" data-en="Demonstrate project resilience under changes in CAPEX, tariff, generation yield, and interest rates through a structured sensitivity matrix.">สร้างตาราง Sensitivity เทียบผลตอบแทน (IRR/NPV) ภายใต้การเปลี่ยนแปลงของ CAPEX, อัตราค่าไฟ (FiT), ผลผลิตพลังงาน และอัตราดอกเบี้ย</div>
+        </div>
+        <div class="enh-benefit" data-th="→ แสดงความทนทานต่อความเสี่ยง" data-en="→ Demonstrates risk resilience">→ แสดงความทนทานต่อความเสี่ยง</div>
+      </div>
+      <div class="enh-card">
+        <div>
+          <div class="enh-num">04</div>
+          <div class="enh-title" data-th="Profitability Index (PI)" data-en="Profitability Index (PI)">Profitability Index (PI)</div>
+          <div class="enh-desc" data-th="คำนวณ Profitability Index (PV of Cash Inflows / Initial CAPEX) เพื่อใช้เปรียบเทียบและจัดลำดับความสำคัญของโครงการในการจัดสรรเงินทุน" data-en="Facilitates comparison with alternative investment opportunities by measuring present value created per unit of capital invested.">คำนวณ Profitability Index (PV of Cash Inflows / Initial CAPEX) เพื่อใช้เปรียบเทียบและจัดลำดับความสำคัญของโครงการในการจัดสรรเงินทุน</div>
+        </div>
+        <div class="enh-benefit" data-th="→ เปรียบเทียบทางเลือกการลงทุน" data-en="→ Enables investment prioritisation">→ เปรียบเทียบทางเลือกการลงทุน</div>
+      </div>
+      <div class="enh-card">
+        <div>
+          <div class="enh-num">05</div>
+          <div class="enh-title" data-th="Investment Dashboard (Summary)" data-en="Investment Dashboard (Summary)">Investment Dashboard (Summary)</div>
+          <div class="enh-desc" data-th="ออกแบบหน้าสรุปผลการลงทุนในหน้าเดียว รวม Project IRR, Equity IRR, NPV, DSCR สำหรับ EXCOM เพื่อสนับสนุนการตัดสินใจได้ทันที" data-en="Provides a concise one-page summary of all key returns and metrics for EXCOM review — accelerating investment decision-making.">ออกแบบหน้าสรุปผลการลงทุนในหน้าเดียว รวม Project IRR, Equity IRR, NPV, DSCR สำหรับ EXCOM เพื่อสนับสนุนการตัดสินใจได้ทันที</div>
+        </div>
+        <div class="enh-benefit" data-th="→ สรุปสำหรับ EXCOM ใน 1 หน้า" data-en="→ Concise EXCOM one-pager">→ สรุปสำหรับ EXCOM ใน 1 หน้า</div>
+      </div>
+      <div class="enh-card">
+        <div>
+          <div class="enh-num">06</div>
+          <div class="enh-title" data-th="Investment Criteria Display" data-en="Investment Criteria Display">Investment Criteria Display</div>
+          <div class="enh-desc" data-th="แสดงเกณฑ์การลงทุนขององค์กร (Target IRR, Hurdle Rate, Minimum DSCR) เพื่อให้เปรียบเทียบตรงได้กับผลโครงการและสนับสนุนการอนุมัติ" data-en="Display corporate investment criteria (Target IRR, Hurdle Rate, Min DSCR) directly alongside project results to enable clear go/no-go assessment.">แสดงเกณฑ์การลงทุนขององค์กร (Target IRR, Hurdle Rate, Minimum DSCR) เพื่อให้เปรียบเทียบตรงได้กับผลโครงการและสนับสนุนการอนุมัติ</div>
+        </div>
+        <div class="enh-benefit" data-th="→ เทียบ Project vs Hurdle Rate" data-en="→ Project vs Hurdle Rate comparison">→ เทียบ Project vs Hurdle Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SLIDE 5 CONCLUSION ═══════════════════ -->
+  <div class="slide" id="s5">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <div>
+        <div class="section-title" data-th="บทสรุปและข้อแนะนำโดยรวม" data-en="Overall Conclusion">บทสรุปและข้อแนะนำโดยรวม</div>
+        <div class="section-sub" data-th="โมเดลมีพื้นฐานที่ดี แต่ต้องการการตรวจสอบและปรับปรุงก่อนเสนอ EXCOM" data-en="The model provides a sound analytical foundation, but requires validation of key assumptions before EXCOM submission">โมเดลมีพื้นฐานที่ดี แต่ต้องการการตรวจสอบและปรับปรุงก่อนเสนอ EXCOM</div>
+      </div>
+    </div>
+    <div class="concl-grid">
+      <div>
+        <div class="concl-bullets">
+          <div class="c-bullet">
+            <div class="c-num">1</div>
+            <div>
+              <h4 data-th="โครงสร้างโมเดลมีพื้นฐานแข็งแกร่ง" data-en="Strong Model Foundation">โครงสร้างโมเดลมีพื้นฐานแข็งแกร่ง</h4>
+              <p data-th="การคำนวณไหลสม่ำเสมอ XNPV ถูกต้อง โครงสร้าง FCFF/FCFE ตามมาตรฐาน — พร้อมปรับปรุงสมมติฐาน" data-en="Calculation flow is logical, XNPV is correctly applied, FCFF/FCFE follows DCF standards. The foundation is ready for assumption refinement.">การคำนวณไหลสม่ำเสมอ XNPV ถูกต้อง โครงสร้าง FCFF/FCFE ตามมาตรฐาน — พร้อมปรับปรุงสมมติฐาน</p>
+            </div>
+          </div>
+          <div class="c-bullet">
+            <div class="c-num">2</div>
+            <div>
+              <h4 data-th="ประเด็น HIGH Priority ต้องแก้ก่อนเสนอบอร์ด" data-en="HIGH Priority Issues Must Be Resolved First">ประเด็น HIGH Priority ต้องแก้ก่อนเสนอบอร์ด</h4>
+              <p data-th="WACC, Auxiliary Energy Cost และ Module Replacement มีผลกระทบสูงต่อ NPV, IRR และ Cash Flow — ต้องยืนยันก่อน EXCOM" data-en="WACC, Auxiliary Energy Cost, and Module Replacement directly impact NPV, IRR, and cash flows. These must be validated before any board presentation.">WACC, Auxiliary Energy Cost และ Module Replacement มีผลกระทบสูงต่อ NPV, IRR และ Cash Flow — ต้องยืนยันก่อน EXCOM</p>
+            </div>
+          </div>
+          <div class="c-bullet">
+            <div class="c-num">3</div>
+            <div>
+              <h4 data-th="DSCR ปีสุดท้าย (0.93x) เป็นความเสี่ยงสำคัญ" data-en="Final-Year DSCR (0.93x) Is a Critical Risk">DSCR ปีสุดท้าย (0.93x) เป็นความเสี่ยงสำคัญ</h4>
+              <p data-th="DSCR ต่ำกว่า 1.0x ในปีสุดท้ายอาจทำให้ผิดเงื่อนไขธนาคาร ต้องพิจารณาขยาย Tenor หรือปรับโครงสร้างการชำระหนี้" data-en="A sub-1.0x DSCR in the final repayment year risks breaching lender covenants. Consider tenor extension, revised amortization, or equity top-up.">DSCR ต่ำกว่า 1.0x ในปีสุดท้ายอาจทำให้ผิดเงื่อนไขธนาคาร ต้องพิจารณาขยาย Tenor หรือปรับโครงสร้างการชำระหนี้</p>
+            </div>
+          </div>
+          <div class="c-bullet">
+            <div class="c-num">4</div>
+            <div>
+              <h4 data-th="เพิ่มตัวชี้วัดเพื่อสนับสนุนการตัดสินใจ" data-en="Add Metrics to Support Decision-Making">เพิ่มตัวชี้วัดเพื่อสนับสนุนการตัดสินใจ</h4>
+              <p data-th="การเพิ่ม Payback Period, Sensitivity Analysis, PI และ Investment Dashboard จะทำให้ผู้บริหารมีข้อมูลครบถ้วนสำหรับการตัดสินใจอย่างมีประสิทธิภาพ" data-en="Adding Payback Period, Sensitivity Analysis, PI, and an Investment Dashboard will give management a comprehensive view of project risk and return.">การเพิ่ม Payback Period, Sensitivity Analysis, PI และ Investment Dashboard จะทำให้ผู้บริหารมีข้อมูลครบถ้วนสำหรับการตัดสินใจอย่างมีประสิทธิภาพ</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="concl-visual">
+        <div class="verdict-ring">
+          <div class="verdict-emoji">☀️</div>
+        </div>
+        <div class="verdict-text" data-th="โมเดลพร้อมใช้หลังแก้ไข" data-en="Model Sound — Post Validation">โมเดลพร้อมใช้หลังแก้ไข</div>
+        <div class="verdict-sub" data-th="ตรวจสอบ HIGH Priority 3 ข้อก่อน EXCOM" data-en="Resolve 3 HIGH priority items pre-EXCOM">ตรวจสอบ HIGH Priority 3 ข้อก่อน EXCOM</div>
+        <div class="summary-pills">
+          <span class="pill">XNPV ✓</span>
+          <span class="pill">FCFF/FCFE ✓</span>
+          <span class="pill">FiT Revenue ✓</span>
+          <span class="pill">WACC ⚠</span>
+          <span class="pill">DSCR ⚠</span>
+          <span class="pill">Module ⚠</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /vp -->
+
+<footer>
+  <div class="ft-info">
+    <span class="key-hint">← →</span>
+    <span data-th="ปุ่มลูกศรหรือ Space เพื่อเปลี่ยนสไลด์" data-en="Arrow keys or Space to navigate">ปุ่มลูกศรหรือ Space เพื่อเปลี่ยนสไลด์</span>
+    <span class="slide-counter">Slide <span id="curNum">1</span> / 5</span>
+  </div>
+  <div class="dots" id="dotsEl">
+    <div class="dot on" onclick="goTo(0)"></div>
+    <div class="dot" onclick="goTo(1)"></div>
+    <div class="dot" onclick="goTo(2)"></div>
+    <div class="dot" onclick="goTo(3)"></div>
+    <div class="dot" onclick="goTo(4)"></div>
+  </div>
+  <div class="nav-btns">
+    <button class="nbtn" id="prevBtn" onclick="move(-1)" disabled>◀</button>
+    <button class="nbtn" id="nextBtn" onclick="move(1)">▶</button>
+  </div>
+</footer>
+
+<script>
+/* ─── DATA ─────────────────────────────────────────────── */
+const findings = [
+  {
+    prio:'HIGH', pc:'p-high',
+    title:{ th:'การคำนวณ WACC', en:'WACC Calculation' },
+    obs:{
+      th:'วิธีการคำนวณ WACC แตกต่างจากวิธี Weighted Average มาตรฐาน และยังไม่มีเอกสารยืนยันว่าสอดคล้องกับนโยบาย Corporate Finance ของบริษัท',
+      en:'The WACC calculation methodology appears to differ from the conventional weighted-average approach and has not been validated against the company\'s corporate finance policy.'
+    },
+    impact:{
+      th:'อัตราคิดลดส่งผลโดยตรงต่อ NPV — หากคำนวณผิดพลาดจะทำให้ผลการประเมินโครงการผิดเพี้ยนและส่งผลต่อการตัดสินใจลงทุน',
+      en:'Discount rate materially impacts NPV and the overall investment decision. An incorrect WACC could lead to project over- or under-valuation and misinformed approval.'
+    },
+    rec:{
+      th:'ตรวจสอบวิธีคำนวณ WACC กับนโยบาย Corporate Finance ของบริษัทก่อนนำเสนอ EXCOM',
+      en:'Validate the WACC methodology against the company\'s corporate finance policy prior to EXCOM submission.'
+    }
+  },
+  {
+    prio:'HIGH', pc:'p-high',
+    title:{ th:'ค่าไฟฟ้า Auxiliary ใช้ร่วม', en:'Auxiliary Energy Consumption' },
+    obs:{
+      th:'ค่าไฟฟ้า Auxiliary คงที่ตลอดอายุโครงการ (เพิ่มขึ้นเพียง ~1 บาท/ปี) ซึ่งไม่สอดคล้องกับสมมติฐานการเพิ่มขึ้นของค่าดำเนินงาน',
+      en:'Auxiliary energy cost remains almost unchanged throughout the project life (~THB 1 increase per year), which is inconsistent with operating cost escalation assumptions.'
+    },
+    impact:{
+      th:'ค่าดำเนินงาน (OPEX) และกระแสเงินสดของโครงการอาจถูกประเมินต่ำกว่าความเป็นจริง',
+      en:'Operating expenses and project cash flow may be understated, leading to overstated project returns.'
+    },
+    rec:{
+      th:'ตรวจสอบสูตรคำนวณและสมมติฐานที่มาให้ชัดเจน',
+      en:'Verify calculation formula and source assumptions to ensure proper escalation is applied.'
+    }
+  },
+  {
+    prio:'HIGH', pc:'p-high',
+    title:{ th:'รอบการเปลี่ยนแผงโซลาร์ (Module Replacement)', en:'Module Replacement Schedule' },
+    obs:{
+      th:'โมเดลกำหนดการเปลี่ยนแผงโซลาร์เซลล์ทุกปี ในขณะที่อายุการเสื่อมราคาอยู่ที่ 25 ปี ซึ่งไม่สอดคล้องกับอายุการใช้งานจริงของแผงโซลาร์',
+      en:'Module replacement is scheduled annually while the depreciation life is 25 years — inconsistent with the expected technical life of solar modules.'
+    },
+    impact:{
+      th:'CAPEX, ค่าเสื่อมราคา และงบกระแสเงินสดอาจถูกประเมินสูงหรือเชื่อมโยงไม่ตรงกัน',
+      en:'CAPEX, depreciation, and cash flow projections may be overstated or misaligned with actual replacement cycles.'
+    },
+    rec:{
+      th:'ยืนยันนโยบายการเปลี่ยนแผงร่วมกับทีมวิศวกรรม',
+      en:'Confirm replacement policy with the engineering team to align with actual technical degradation curves.'
+    }
+  },
+  {
+    prio:'MEDIUM', pc:'p-med',
+    title:{ th:'ระยะเวลาเก็บเงิน (Collection Period)', en:'Collection Period' },
+    obs:{
+      th:'สมมติฐานการเก็บเงินใช้เวลา 3 วัน ซึ่งอาจไม่สอดคล้องกับเงื่อนไขจริงในสัญญา PPA',
+      en:'Trade receivable assumption is based on a 3-day collection period, which may not align with actual PPA payment terms.'
+    },
+    impact:{
+      th:'ความต้องการเงินทุนหมุนเวียน (Working Capital) อาจถูกประเมินต่ำหากไม่ตรงกับเงื่อนไขสัญญาจริง',
+      en:'Working capital requirement may be underestimated if inconsistent with actual contractual PPA payment terms.'
+    },
+    rec:{
+      th:'ตรวจสอบและยืนยันเงื่อนไขการชำระเงินในสัญญา PPA',
+      en:'Validate the collection period assumption against the contractual payment terms in the PPA.'
+    }
+  },
+  {
+    prio:'MEDIUM', pc:'p-med',
+    title:{ th:'Management Fee', en:'Management Fee' },
+    obs:{
+      th:'Management Fee คงที่ตลอดอายุโครงการ ไม่ผูกกับการเพิ่มขึ้นของค่าแรงหรือค่าบริหาร',
+      en:'Management fee remains constant throughout the project life and is not linked to manpower escalation or service fee adjustments.'
+    },
+    impact:{
+      th:'ค่าใช้จ่าย SG&A อาจถูกประเมินต่ำหากค่าบริการเพิ่มขึ้นตามเวลา',
+      en:'SG&A expenses may be understated if service fees are expected to increase over the project life.'
+    },
+    rec:{
+      th:'ยืนยันกลไกการกำหนดราคาในสัญญาบริการจัดการ',
+      en:'Confirm the pricing mechanism under the management service agreement and apply appropriate escalation.'
+    }
+  },
+  {
+    prio:'MEDIUM', pc:'p-med',
+    title:{ th:'สมมติฐานผลผลิตพลังงาน (Energy Yield P75)', en:'Energy Yield Assumption (P75)' },
+    obs:{
+      th:'โมเดลใช้สมมติฐาน P75 ด้วย Total Uncertainty 3% แต่ไม่มีเอกสารอ้างอิงรองรับทั้งระดับ Confidence และค่า Uncertainty',
+      en:'The model applies a P75 generation scenario with a 3% Total Uncertainty assumption; however, neither the P75 confidence level nor the uncertainty basis is documented.'
+    },
+    impact:{
+      th:'สมมติฐานที่อนุรักษ์นิยมอาจลดรายได้และผลตอบแทนโครงการที่คาดการณ์ได้',
+      en:'A conservative assumption may reduce projected revenue and project returns, or may not accurately reflect actual energy resource risk.'
+    },
+    rec:{
+      th:'ยืนยันทั้งสองสมมติฐานกับรายงาน Energy Yield จากผู้ประเมินอิสระ และพิจารณาทำ Sensitivity Analysis ในระดับ P50, P75, P90',
+      en:'Validate both assumptions against the independent energy yield assessment and consider presenting P50/P75/P90 sensitivity to demonstrate generation uncertainty impact on returns.'
+    }
+  },
+  {
+    prio:'MEDIUM', pc:'p-med',
+    title:{ th:'Planned Shutdown (วันหยุดซ่อมบำรุง)', en:'Planned Shutdown Assumption' },
+    obs:{
+      th:'สมมติฐาน Planned Shutdown กำหนดไว้ 1 วัน/ปี ซึ่งสมเหตุสมผลสำหรับโรงไฟฟ้าโซลาร์ที่บำรุงรักษาดี แต่ไม่มีเอกสารอ้างอิงรองรับ',
+      en:'Planned shutdown is assumed at one day per year — reasonable for a well-maintained solar plant, but the basis of this assumption is not documented.'
+    },
+    impact:{
+      th:'การเปลี่ยนแปลงวันหยุดซ่อมบำรุงส่งผลโดยตรงต่อปริมาณการผลิตไฟฟ้าและรายได้ประจำปี',
+      en:'Changes in planned downtime could directly impact annual electricity generation and project revenue.'
+    },
+    rec:{
+      th:'บันทึกที่มาของสมมติฐาน และตรวจสอบกับเงื่อนไขสัญญา O&M',
+      en:'Document the basis of this assumption and validate against O&M contract terms and engineering estimates.'
+    }
+  },
+  {
+    prio:'MEDIUM', pc:'p-med',
+    title:{ th:'Debt Sculpting / DSCR Profile', en:'Debt Sculpting / DSCR Profile' },
+    obs:{
+      th:'กำหนดการชำระหนี้ถูก Sculpt ให้รักษา DSCR เป้าหมาย 1.40x แต่ DSCR ปีสุดท้ายลดลงเหลือ 0.93x เนื่องจากต้องชำระเงินต้นที่เหลือทั้งหมด',
+      en:'The debt repayment profile is sculpted to maintain a target DSCR of 1.40x, but the final-year DSCR drops to 0.93x due to mandatory full repayment of remaining principal.'
+    },
+    impact:{
+      th:'DSCR ปีสุดท้าย 0.93x อาจไม่เป็นไปตาม Lender Covenant และส่งผลต่อเงื่อนไขหรือการอนุมัติสินเชื่อ',
+      en:'A final-year DSCR of 0.93x may not satisfy lender covenant requirements and could affect financing terms or loan approval.'
+    },
+    rec:{
+      th:'ประเมินว่า Repayment Profile ปีสุดท้ายสอดคล้องกับเงื่อนไข Lender และพิจารณาทางเลือก เช่น การขยาย Tenor หรือปรับโครงสร้างการชำระหนี้',
+      en:'Assess whether the final-year repayment profile complies with lender requirements and evaluate alternatives (tenor extension, revised repayment profile, or equity contribution).'
+    }
+  },
+  {
+    prio:'MEDIUM', pc:'p-med',
+    title:{ th:'แหล่งอ้างอิงการประเมินมูลค่าที่ดิน', en:'Land Valuation Source' },
+    obs:{
+      th:'สมมติฐานการเพิ่มขึ้นของมูลค่าที่ดินและการขายสมเหตุสมผล แต่ไม่ระบุแหล่งที่มาของการประเมินมูลค่าเริ่มต้น',
+      en:'Land value escalation and disposal assumptions appear reasonable, but the source of the initial land valuation is not identified.'
+    },
+    impact:{
+      th:'สมมติฐานมูลค่าที่ดินที่ไม่มีหลักฐานรองรับอาจทำให้ Terminal Value สูงเกินจริง และส่งผลต่อ NPV โครงการ',
+      en:'Unsupported land valuation may overstate terminal value, leading to overestimation of project NPV and influencing investment decisions.'
+    },
+    rec:{
+      th:'บันทึกแหล่งที่มาของมูลค่าที่ดิน เช่น การประเมินตลาด, ผู้ประเมินอิสระ หรือราคาประเมินจากรัฐ',
+      en:'Document the valuation source (e.g., market appraisal, independent valuer, or government assessed value) to improve transparency and auditability.'
+    }
+  },
+  {
+    prio:'LOW', pc:'p-low',
+    title:{ th:'IU Date (วันที่ไม่ชัดเจน)', en:'IU Date' },
+    obs:{
+      th:'IU Date ถูกกำหนดในโมเดล แต่ความเชื่อมโยงการคำนวณไม่ชัดเจน ไม่แน่ใจว่าใช้จริงหรือเป็นแค่ Input สำรอง',
+      en:'IU Date is included in the model but its calculation dependency is not evident — unclear whether it is actively used or reserved for future use.'
+    },
+    impact:{
+      th:'Input ที่ไม่มีเอกสารอาจลดความโปร่งใสและเพิ่มความเสี่ยงของข้อผิดพลาดในการสร้างโมเดลในอนาคต',
+      en:'Unused or undocumented inputs reduce model transparency and increase the risk of modelling errors when assumptions are later modified.'
+    },
+    rec:{
+      th:'ชี้แจงว่า IU Date สำรองไว้สำหรับอนาคตหรือควรลบออกเพื่อความชัดเจน',
+      en:'Clarify whether it is reserved for future use or should be removed to avoid confusion during model reviews.'
+    }
+  },
+  {
+    prio:'LOW', pc:'p-low',
+    title:{ th:'สมมติฐาน Inventory (45 วัน)', en:'Inventory Assumption' },
+    obs:{
+      th:'โมเดลกำหนดสมมติฐาน Inventory 45 วัน แต่ไม่มียอด Inventory Balance หรือกระแสเงินสดที่เกี่ยวข้องตลอดอายุโครงการ',
+      en:'The model includes a 45-day inventory assumption, but no inventory balance or inventory cash flow is generated throughout the project life.'
+    },
+    impact:{
+      th:'สมมติฐาน Working Capital อาจต้องการการชี้แจงเพิ่มเติม',
+      en:'Working capital assumptions may require clarification to ensure consistency and completeness.'
+    },
+    rec:{
+      th:'ชี้แจงว่า Inventory ถูกตัดออกโดยเจตนาเนื่องจากลักษณะธุรกิจ หรือควรลบสมมติฐานออกเพื่อความสม่ำเสมอ',
+      en:'Clarify whether inventory is intentionally excluded due to the nature of the business, or whether the assumption should be removed for consistency.'
+    }
+  }
+];
+
+/* ─── STATE ─────────────────────────────────────────────── */
+let cur = 0;
+let selFinding = 0;
+let lang = 'th';
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+
+/* ─── NAV ────────────────────────────────────────────────── */
+function goTo(idx){
+  if(idx < 0 || idx >= total) return;
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('prev-slide');
+  setTimeout(()=> slides[idx-1 >= 0 ? idx-1 : 0]?.classList.remove('prev-slide'), 500);
+  // clean all prev-slide after delay
+  setTimeout(()=>{ slides.forEach(s=>s.classList.remove('prev-slide')); }, 520);
+
+  cur = idx;
+  slides[cur].classList.add('active');
+  document.getElementById('curNum').textContent = cur+1;
+  document.getElementById('prevBtn').disabled = cur===0;
+  document.getElementById('nextBtn').disabled = cur===total-1;
+  document.querySelectorAll('.dot').forEach((d,i)=>{
+    d.classList.toggle('on', i===cur);
+  });
+  document.getElementById('progBar').style.width = ((cur+1)/total*100)+'%';
+}
+function move(d){ goTo(cur+d); }
+
+/* ─── LANGUAGE ─────────────────────────────────────────────── */
+function toggleLang(){
+  lang = lang==='th' ? 'en' : 'th';
+  document.body.classList.toggle('en', lang==='en');
+  document.getElementById('lTH').classList.toggle('on', lang==='th');
+  document.getElementById('lEN').classList.toggle('on', lang==='en');
+  applyLang();
+  renderFindings();
+}
+
+function applyLang(){
+  document.querySelectorAll('[data-th]').forEach(el=>{
+    const t = el.getAttribute('data-'+lang);
+    if(t) el.innerHTML = t;
+  });
+}
+
+/* ─── FINDINGS ─────────────────────────────────────────────── */
+function renderFindings(){
+  const list = document.getElementById('fList');
+  list.innerHTML='';
+  findings.forEach((f,i)=>{
+    const sel = i===selFinding;
+    const div = document.createElement('div');
+    div.className = 'f-item'+(sel?' sel sel-'+(f.prio==='HIGH'?'high':f.prio==='MEDIUM'?'med':'low'):'');
+    div.innerHTML=`
+      <span class="prio ${f.pc}">${f.prio}</span>
+      <span class="f-name">${f.title[lang]}</span>
+      <span class="f-arr">${sel?'▶':''}</span>
+    `;
+    div.onclick=()=>{ selFinding=i; renderFindings(); };
+    list.appendChild(div);
+  });
+  const f = findings[selFinding];
+  document.getElementById('dpTitle').textContent = f.title[lang];
+  const p = document.getElementById('dpPrio');
+  p.textContent = f.prio;
+  p.className = 'prio '+f.pc;
+  document.getElementById('dpObs').textContent = f.obs[lang];
+  document.getElementById('dpImpact').textContent = f.impact[lang];
+  document.getElementById('dpRec').textContent = f.rec[lang];
+
+  /* impact bar colour */
+  const bar = document.getElementById('dpImpact');
+  bar.style.borderLeftColor = f.prio==='HIGH' ? 'var(--c-high)' : f.prio==='MEDIUM' ? 'var(--c-med)' : 'var(--c-low)';
+}
+
+/* ─── KEYBOARD ─────────────────────────────────────────────── */
+document.addEventListener('keydown', e=>{
+  if(['ArrowRight','Space','PageDown'].includes(e.key)||e.key===' ') move(1);
+  else if(['ArrowLeft','PageUp'].includes(e.key)) move(-1);
+});
+
+/* ─── INIT ─────────────────────────────────────────────────── */
+renderFindings();
+goTo(0);
+</script>
+</body>
+</html>
