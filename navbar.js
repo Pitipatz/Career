@@ -12,7 +12,7 @@
 
         #shared-navbar {
             width: 100%;
-            height: 48px;
+            height: 40px;
             background: var(--nav-bg);
             border-bottom: 1px solid var(--nav-border);
             backdrop-filter: blur(12px);
@@ -34,7 +34,7 @@
         #shared-navbar a {
             color: var(--nav-text);
             text-decoration: none;
-            font-size: 0.88rem;
+            font-size: 0.85rem;
             font-weight: 500;
             display: flex;
             align-items: center;
@@ -67,8 +67,8 @@
             background: transparent;
             color: var(--nav-text);
             border: none;
-            padding: 6px 12px;
-            font-size: 0.88rem;
+            padding: 4px 10px;
+            font-size: 0.85rem;
             font-weight: 500;
             font-family: var(--nav-font);
             cursor: pointer;
@@ -117,7 +117,7 @@
         .nav-dropdown-content a {
             padding: 8px 12px !important;
             border-radius: 6px;
-            font-size: 0.85rem !important;
+            font-size: 0.82rem !important;
             display: block !important;
             white-space: nowrap;
         }
@@ -136,12 +136,12 @@
         .nav-right {
             display: flex;
             align-items: center;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             opacity: 0.8;
         }
 
         .arrow {
-            font-size: 0.65rem;
+            font-size: 0.6rem;
             opacity: 0.7;
             transition: transform 0.2s ease;
         }
@@ -152,16 +152,15 @@
 
         /* Adjust page layouts to accommodate the navbar */
         body {
-            padding-top: 48px !important;
+            padding-top: 40px !important;
         }
 
         #slides {
-            height: calc(100vh - 48px) !important;
-            margin-top: 48px !important;
+            height: calc(100vh - 40px) !important;
         }
 
         .vp {
-            height: calc(100vh - 48px) !important;
+            height: calc(100vh - 40px) !important;
         }
 
         @media (max-width: 768px) {
@@ -221,7 +220,7 @@
         const navLeft = navbar.querySelector('.nav-left');
         if (navLeft) {
             navLeft.innerHTML = isIndex 
-                ? `<span style="font-weight:600;font-size:0.95rem;">${trans.brand}</span>`
+                ? `<span style="font-weight:600;font-size:0.92rem;">${trans.brand}</span>`
                 : `<a href="index.html">${trans.back}</a>`;
         }
 
@@ -282,14 +281,14 @@
     if (!isIndex) {
         const adjustmentStyles = `
             body {
-                padding-top: 48px !important;
+                padding-top: 40px !important;
             }
             #slides {
-                height: calc(100vh - 48px) !important;
-                margin-top: 48px !important;
+                height: calc(100vh - 40px) !important;
+                margin-top: 0px !important; /* Fixed double margin issue */
             }
             .vp {
-                height: calc(100vh - 48px) !important;
+                height: calc(100vh - 40px) !important;
             }
         `;
         const adjEl = document.createElement('style');
