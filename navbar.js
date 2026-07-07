@@ -1,5 +1,5 @@
 (function() {
-    // 1. Create and inject styles for the navbar
+    // 1. Create and inject styles for the navbar with dropdowns
     const styles = `
         :root {
             --nav-bg: rgba(15, 23, 42, 0.7);
@@ -7,6 +7,7 @@
             --nav-text: #e2e8f0;
             --nav-hover: #3b82f6;
             --nav-font: 'Outfit', 'Sarabun', 'Inter', sans-serif;
+            --drop-bg: rgba(30, 41, 59, 0.95);
         }
 
         #shared-navbar {
@@ -52,20 +53,84 @@
 
         .nav-center {
             display: flex;
-            gap: 1.5rem;
+            gap: 1rem;
             align-items: center;
         }
 
-        .nav-center a {
-            padding: 4px 10px;
+        /* Dropdown styling */
+        .nav-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .nav-dropbtn {
+            background: transparent;
+            color: var(--nav-text);
+            border: none;
+            padding: 6px 12px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            font-family: var(--nav-font);
+            cursor: pointer;
             border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
             transition: all 0.2s ease;
         }
 
-        .nav-center a.active {
+        .nav-dropdown:hover .nav-dropbtn {
+            color: var(--nav-hover);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .nav-dropdown.active .nav-dropbtn {
             color: #3b82f6;
             background: rgba(59, 130, 246, 0.1);
             font-weight: 600;
+        }
+
+        .nav-dropdown-content {
+            display: none;
+            position: absolute;
+            background: var(--drop-bg);
+            border: 1px solid var(--nav-border);
+            border-radius: 10px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            min-width: 180px;
+            z-index: 100000;
+            top: 100%;
+            left: 0;
+            padding: 6px;
+            margin-top: 6px;
+            transform: translateY(10px);
+            transition: all 0.2s ease;
+        }
+
+        .nav-dropdown:hover .nav-dropdown-content {
+            display: block;
+            transform: translateY(0);
+        }
+
+        .nav-dropdown-content a {
+            padding: 8px 12px !important;
+            border-radius: 6px;
+            font-size: 0.85rem !important;
+            display: block !important;
+            white-space: nowrap;
+        }
+
+        .nav-dropdown-content a:hover {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa !important;
+        }
+
+        .nav-dropdown-content a.active {
+            color: #60a5fa !important;
+            font-weight: 600;
+            background: rgba(59, 130, 246, 0.1);
         }
 
         .nav-right {
@@ -75,12 +140,21 @@
             opacity: 0.8;
         }
 
+        .arrow {
+            font-size: 0.65rem;
+            opacity: 0.7;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-dropdown:hover .arrow {
+            transform: rotate(180deg);
+        }
+
         /* Adjust page layouts to accommodate the navbar */
         body {
             padding-top: 48px !important;
         }
 
-        /* For presentation decks that use absolute positioning or height: 100vh */
         #slides {
             height: calc(100vh - 48px) !important;
             margin-top: 48px !important;
@@ -90,10 +164,9 @@
             height: calc(100vh - 48px) !important;
         }
 
-        /* Responsive Navbar */
         @media (max-width: 768px) {
             .nav-center {
-                display: none; /* Hide center links on small screens for simplicity */
+                display: none;
             }
         }
     `;
@@ -102,12 +175,15 @@
     styleEl.innerHTML = styles;
     document.head.appendChild(styleEl);
 
-    // 2. Determine active page
+    // 2. Determine active page and category status
     const currentPath = window.location.pathname;
     const isIndex = currentPath.endsWith('index.html') || currentPath.endsWith('/') || !currentPath.includes('.html');
     const isACE = currentPath.includes('ACE_Interview_Presentation.html');
     const isAEON = currentPath.includes('slide_content.html');
     const isSolar = currentPath.includes('Solar_Farm_Model_Review_Presentation.html');
+
+    const isIntroActive = isACE || isAEON;
+    const isTestActive = isSolar;
 
     // 3. Create navbar HTML
     const navbar = document.createElement('div');
@@ -118,8 +194,10 @@
 
     const labels = {
         back: isTh ? '← กลับหน้าแรก' : '← Back to Portal',
+        catIntro: isTh ? 'แนะนำตัว' : 'Introduction',
+        catTest: isTh ? 'การทดสอบ' : 'Testing',
         ace: 'ACE Interview',
-        aeon: isTh ? 'แนะนำตัวสำหรับ AEON' : 'AEON Intro',
+        aeon: 'AEON Interview',
         solar: 'Solar Farm Review'
     };
 
@@ -128,9 +206,22 @@
             ${isIndex ? '<span style="font-weight:600;font-size:0.95rem;">🌐 Pitipat Portfolio</span>' : `<a href="index.html">${labels.back}</a>`}
         </div>
         <div class="nav-center">
-            <a href="ACE_Interview_Presentation.html" class="${isACE ? 'active' : ''}">${labels.ace}</a>
-            <a href="slide_content.html" class="${isAEON ? 'active' : ''}">${labels.aeon}</a>
-            <a href="Solar_Farm_Model_Review_Presentation.html" class="${isSolar ? 'active' : ''}">${labels.solar}</a>
+            <!-- Category 1 Dropdown: Introduction -->
+            <div class="nav-dropdown ${isIntroActive ? 'active' : ''}">
+                <button class="nav-dropbtn">${labels.catIntro} <span class="arrow">▼</span></button>
+                <div class="nav-dropdown-content">
+                    <a href="ACE_Interview_Presentation.html" class="${isACE ? 'active' : ''}">${labels.ace}</a>
+                    <a href="slide_content.html" class="${isAEON ? 'active' : ''}">${labels.aeon}</a>
+                </div>
+            </div>
+
+            <!-- Category 2 Dropdown: Testing -->
+            <div class="nav-dropdown ${isTestActive ? 'active' : ''}">
+                <button class="nav-dropbtn">${labels.catTest} <span class="arrow">▼</span></button>
+                <div class="nav-dropdown-content">
+                    <a href="Solar_Farm_Model_Review_Presentation.html" class="${isSolar ? 'active' : ''}">${labels.solar}</a>
+                </div>
+            </div>
         </div>
         <div class="nav-right">
             <span>Portfolio Portal</span>
@@ -155,7 +246,6 @@
         adjEl.innerHTML = adjustmentStyles;
         document.head.appendChild(adjEl);
     }
-
 
     // 4. Injected on DOM load
     if (document.body) {
